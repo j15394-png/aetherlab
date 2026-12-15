@@ -4065,73 +4065,144 @@
             switchLabMode('chemistry', false);
             requestAnimationFrame(renderApparatusLoop);
         };
-    // =========================================================
-// 七年級科展專題：一鍵切換「繁體中文 / English」雙語小功能
-// =========================================================
+// =========================================================================
+// 七年級科展專題：全網頁完整「繁體中文 / English」雙語翻譯引擎（含全部 152 項材料）
+// =========================================================================
 let currentLang = 'en';
+let langObserver = null;
 
-const ZH_DICT = {
-    // 頂部導覽與三大實驗室
+const FULL_ZH_DICT = {
+    // 1. 頂部與三大實驗室切換
     "Chemistry Lab": "化學實驗室",
     "Biology Lab": "生物實驗室",
     "Physics Lab": "物理實驗室",
+    "Chemistry & Materials Lab • Advanced + Daily Household Items": "化學與材料實驗室 • 進階實驗藥品 + 日常生活用品",
+    "Biology & Biochemistry Lab • Advanced Cultures + Kitchen Bio Items": "生物與生化實驗室 • 進階菌種酵素 + 廚房生物材料",
+    "Physics & Engineering Lab • Advanced Apparatus + Everyday Hardware": "物理與工程實驗室 • 進階實驗儀器 + 日常五金器材",
     "Fair Demos:": "科展快速示範：",
     "AUDIO: ON": "音效：開",
     "AUDIO: OFF": "音效：關",
 
-    // 左側工作台與分類標籤
+    // 2. 科展快速示範按鈕 (Presets)
+    "Elephant Toothpaste (Daily)": "大象牙膏（生活實驗）",
+    "Cola & Mentos (Daily)": "可樂加曼陀珠（生活實驗）",
+    "Golden Rain (Advanced)": "黃金雨沉澱（進階實驗）",
+    "Bleach + Ammonia (10★)": "漂白水＋氨水（10★高危險）",
+    "Strawberry DNA (Daily)": "萃取草莓 DNA（生活實驗）",
+    "Potato Catalase (Daily)": "馬鈴薯過氧化氫酶（生活實驗）",
+    "E. coli GFP Glow (Advanced)": "大腸桿菌綠色螢光（進階）",
+    "Elodea Photosynthesis": "水蘊草光合作用",
+    "DIY Nail Electromagnet (Daily)": "自製鐵釘電磁鐵（生活實驗）",
+    "Balloon & Soda Can (Daily)": "氣球與鋁罐靜電（生活實驗）",
+    "Flint Prism & Laser (Advanced)": "三稜鏡與雷射折射（進階）",
+    "Quantum Levitation (Advanced)": "超導體量子磁浮（進階）",
+
+    // 3. 工作台與分類標籤
     "Interactive Chemical Synthesis & Reaction Vessel": "互動式化學合成與反應容器",
-    "Search advanced materials, daily items, tools...": "搜尋進階實驗材料、生活用品或器材...",
+    "Culture Flask, Enzyme Reactor & Microscope Stage": "培養瓶、酵素反應器與顯微鏡載物台",
+    "Optics, Electromagnetism, Mechanics & Quantum Bench": "光學、電磁學、力學與量子實驗台",
+    "Advanced Lab": "進階實驗材料",
+    "Daily Household": "日常生活用品",
+    "supplies": "耗材與器材",
     "Release to Place in Apparatus": "放開滑鼠以放入實驗裝置",
     "🔥 Torch / Ignite": "🔥 點火加熱",
     "↻ Stir Mixture": "↻ 攪拌混合",
     "✕ Reset Bench": "✕ 清空實驗台",
-    "Active Chamber Amounts & Values (Adjust mL, g, or M)": "目前裝置內的材料與用量（可調整 mL、g 或濃度）",
-    "Apparatus empty — click or drag items from Advanced, Daily Items, or Equipment above...": "目前實驗裝置是空的 — 請點擊或拖曳上方的材料與器材加入...",
+    "🔬 Microscope View": "🔬 顯微鏡視角",
+    "↻ Agitate Culture": "↻ 搖晃培養液",
+    "⚡ Pulse / Fire Beam": "⚡ 發射脈衝 / 雷射光",
+    "↻ Oscillate / Launch": "↻ 震盪 / 發射物體",
+    "Active Vessel Amounts & Values (Adjust mL, g, or M)": "目前容器內的材料與用量（可調整 mL、g 或濃度 M）",
+    "Active Biological Specimens & Reagents (Adjust mL or g)": "目前生物樣本與試劑用量（可調整 mL 或 g）",
+    "Active Apparatus & Materials (Adjust Mass, Turns, Vol)": "目前物理器材與材料參數（可調整質量、匝數、電壓）",
+    "Apparatus empty — click or drag items from Advanced, Daily Items, or Equipment above...": "目前實驗裝置是空的 — 請點擊或拖曳上方的進階材料、生活用品或器材加入...",
 
-    // 環境控制面板
+    // 4. 環境與參數控制區
     "Environmental & Physical Parameters": "環境與物理參數控制",
+    "Incubation, Temperature & Lighting Controls": "培養條件、溫度與光照控制",
+    "Thermal, Incline/Field & Medium Parameters": "溫度、角度/磁場與介質參數",
     "Restore Baseline Defaults": "恢復預設值",
     "Temperature": "溫度",
     "Vessel Pressure": "容器壓力",
-    "Chamber Environment": "實驗艙氣體環境",
+    "Chamber Atmosphere": "實驗艙氣體環境",
+    "Incubator Temp": "培養箱溫度",
+    "Incubation Time": "培養時間",
+    "Lighting / Photoperiod": "光照強度 / 光週期",
+    "Apparatus Temp": "儀器溫度",
+    "Angle / Field / Pressure": "角度 / 磁場 / 壓力參數",
+    "Chamber Medium / Beam": "實驗艙介質 / 電源設定",
     "Normal oxidative conditions.": "一般常壓有氧環境。",
+    "Standard Air (78% N₂, 21% O₂)": "標準空氣 (78% N₂, 21% O₂)",
+    "Pure Oxygen (100% O₂)": "純氧環境 (100% O₂)",
+    "Inert Argon Gas (100% Ar)": "惰性氬氣保護 (100% Ar)",
+    "Near Vacuum (0.01 atm)": "近真空狀態 (0.01 atm)",
+    "UV Light Exposure (365 nm)": "紫外線照射 (365 nm)",
+    "Ambient Room Light (400 lux)": "一般室內光線 (400 lux)",
+    "Full-Spectrum Grow LED (10,000 lux)": "全光譜植物生長燈 (10,000 lux)",
+    "365nm UV Fluorescence Lamp": "365nm 紫外線螢光激發燈",
+    "Dark Incubation Box (0 lux)": "完全黑暗培養箱 (0 lux)",
+    "Standard Air (n = 1.0003, 1 atm)": "標準空氣介質 (n = 1.0003, 1 atm)",
+    "Evacuated Vacuum (n = 1.0000)": "抽真空環境 (n = 1.0000)",
+    "405nm UV-Violet Excitation": "405nm 紫光雷射激發",
+    "18V DC Power Boost": "18V 直流高壓電源增壓",
 
-    // 右側監測面板與分頁
-    "Reaction Telemetry & Results": "實驗即時數據與結果",
+    // 5. 右側即時數據監測面板
+    "Reaction Telemetry & Results": "化學反應即時數據與結果",
+    "Biometrics & Culture Telemetry": "生物指標與培養即時數據",
+    "Physics Instrumentation & Telemetry": "物理儀器測量與即時數據",
     "ISOLATED ANALYTICAL MONITOR • REAL-TIME": "獨立分析監測儀 • 即時更新",
+    "ISOLATED BIOSCIENCE MONITOR • REAL-TIME": "獨立生物科學監測儀 • 即時更新",
+    "ISOLATED INSTRUMENTATION MONITOR • REAL-TIME": "獨立物理儀器監測儀 • 即時更新",
     "📋 Copy Data": "📋 複製實驗數據",
     "⚛ Analysis & Hazard": "⚛ 原理分析與危險度",
     "📈 Live Sensor Graph": "📈 即時感測器圖表",
     "📝 Observation Log": "📝 實驗觀察紀錄",
-
-    // 狀態與危險星等
     "Experiment Status": "實驗狀態",
     "Awaiting Materials / Equipment": "等待加入實驗材料或器材",
+    "Awaiting Bio Specimen / Reagents": "等待加入生物樣本或試劑",
+    "Awaiting Physics Apparatus": "等待放置物理實驗器材",
     "STANDBY": "待機中",
+    "ACTIVE": "進行中",
+    "HIGH ALERT": "高度危險警告",
     "Science Fair Danger Rating (1–10 Scale)": "科展安全危險等級評估（1–10 分）",
-    "1/10 • COMPLETELY SAFE": "1/10 • 完全安全",
     "Why This Rating?": "安全評估說明：",
-    "Balanced Chemical Equation": "化學反應方程式 / 科學定律",
+    "Balanced Chemical Equation": "平衡化學反應方程式",
+    "Biochemical Pathway / Cellular Process": "生化反應路徑 / 細胞作用機制",
+    "Governing Physical Law & Formula": "核心物理定律與公式",
     "No Active Process": "尚無進行中的反應",
     "Enthalpy (ΔH)": "反應熱 (ΔH)",
     "Spontaneity": "自發性",
+    "Metabolic ΔG": "代謝自由能 ΔG",
+    "Enzyme / Cell State": "酵素 / 細胞狀態",
+    "Energy / Work": "能量 / 作功",
+    "Field / Wave Regime": "場域 / 波動狀態",
 
-    // 四個數位感測器
+    // 6. 四大數位感測器與紀錄表
     "Internal Vessel Temp": "容器內部溫度",
+    "Incubation Temp": "培養環境溫度",
+    "Apparatus Temp": "裝置溫度",
     "Digital pH Probe": "數位酸鹼值 (pH) 探針",
+    "Medium pH Probe": "培養液酸鹼值 (pH)",
+    "Voltage / Refraction": "電壓 / 折射率讀數",
     "NEUTRAL": "中性",
+    "ACIDIC": "酸性",
+    "BASIC": "鹼性",
     "Gas Evolution Rate": "氣體產生速率",
-    "Total Pressure": "總壓力",
+    "O₂ / CO₂ Gas Exchange": "氧氣 / 二氧化碳氣體交換",
+    "Flux / Velocity / Rate": "磁通量 / 速度 / 速率",
+    "Total Pressure": "容器總壓力",
+    "Cell Density / Activity": "細胞密度 / 酵素活性",
+    "System Pressure / Dose": "系統壓力 / 輻射劑量",
     "NOMINAL": "正常",
     "🔬 Scientific Observation & Mechanism": "🔬 科學觀察與原理解析",
     "Real-Time Sensor Plot (Last 30 Seconds)": "即時感測器變化曲線（最近 30 秒）",
+    "Reaction Rate Factor (Arrhenius k):": "反應速率倍率 (阿瑞尼士常數 k)：",
+    "Enzyme / Growth Rate Multiplier:": "酵素反應 / 生長速率倍率：",
+    "Energy Conversion Efficiency:": "能量轉換效率：",
     "Science Fair Session Log": "科展實驗歷程紀錄",
-    "Clear Log": "清除紀錄"
-};
+    "Clear Log": "清除紀錄",
 
-// 常見實驗材料名稱中英對照
-const ITEM_ZH = {
+    // 7. 全部 152 項實驗材料與器材名稱 (化學 + 生物 + 物理)
     "Distilled Water": "蒸餾水",
     "Sodium Metal": "金屬鈉",
     "Potassium Metal": "金屬鉀",
@@ -4141,41 +4212,215 @@ const ITEM_ZH = {
     "Sodium Hydroxide": "氫氧化鈉",
     "Copper(II) Sulfate": "硫酸銅",
     "Zinc Granules": "鋅粒",
-    "Magnesium Ribbon": "鎂帶"
+    "Magnesium Ribbon": "鎂帶",
+    "Aluminum Powder": "鋁粉",
+    "Copper Turnings": "銅屑",
+    "Iron Filings": "鐵粉",
+    "Calcium Turnings": "金屬鈣粒",
+    "Potass. Permanganate": "過錳酸鉀",
+    "Lab Peroxide (30%)": "高濃度雙氧水 (30%)",
+    "Silver Nitrate": "硝酸銀",
+    "Potassium Iodide": "碘化鉀",
+    "Lead(II) Nitrate": "硝酸鉛",
+    "Iron(III) Chloride": "氯化鐵",
+    "Potass. Thiocyanate": "硫氰酸鉀",
+    "Barium Chloride": "氯化鋇",
+    "Calcium Carbide": "電石（碳化鈣）",
+    "Ammonium Nitrate": "硝酸銨",
+    "Iodine Crystals": "碘晶體",
+    "Sodium Thiosulfate": "硫代硫酸鈉（海波）",
+    "Phenolphthalein": "酚酞指示劑",
+    "Bromothymol Blue": "溴瑞香草酚藍 (BTB)",
+    "Luminol Solution": "魯米諾發光液",
+    "Liquid Nitrogen": "液態氮 (-196°C)",
+    "Baking Soda": "小蘇打粉（碳酸氫鈉）",
+    "White Vinegar": "白醋（5% 醋酸）",
+    "Household Peroxide": "家用雙氧水 (3%)",
+    "Dish Soap": "洗碗精",
+    "Cola / Soda": "可樂 / 碳酸汽水",
+    "Mentos Mint": "薄荷曼陀珠",
+    "Table Salt": "食鹽（氯化鈉）",
+    "Household Bleach": "家用漂白水",
+    "Ammonia Cleaner": "氨水清潔劑",
+    "Lemon Juice": "新鮮檸檬汁",
+    "Steel Wool Pad": "鋼絲絨刷",
+    "Rubbing Alcohol": "藥用酒精 (70%)",
+    "Vegetable Oil": "食用植物油",
+    "Alka-Seltzer Tab": "發泡胃藥錠",
+    "Dry Ice Pellet": "乾冰塊（固態二氧化碳）",
+    "Table Sugar": "白砂糖（蔗糖）",
+    "Cornstarch Powder": "玉米澱粉",
+    "Whole Milk": "全脂鮮奶",
+    "Active Dry Yeast": "活性乾酵母粉",
+    "Crushed Eggshell": "碎蛋殼（碳酸鈣）",
+    "Red Cabbage Juice": "紫高麗菜汁指示劑",
+    "Drain Cleaner (Lye)": "水管疏通劑（片鹼）",
+    "Nail Polish Remover": "去光水（丙酮）",
+    "Styrofoam Cup": "保麗龍杯",
+    "School PVA Glue": "白膠（聚醋酸乙烯酯）",
+    "Borax Laundry Booster": "硼砂粉",
+    "Aluminum Foil": "廚房鋁箔紙",
+    "Tarnished Penny": "氧化生鏽的銅幣",
+    "Black Coffee": "黑咖啡",
+    "Golden Honey": "蜂蜜",
+    "All-Purpose Flour": "中筋麵粉",
+    "Tonic Water": "通寧水（含奎寧）",
+    "Bunsen / Kitchen Torch": "本生燈 / 噴火槍",
+    "Magnetic Stirrer / Spoon": "電磁攪拌器 / 攪拌棒",
+    "9V Battery Electrodes": "9V 電池電解電極",
+    "UV Blacklight Flashlight": "紫外線驗鈔燈手電筒",
+    "Universal pH Test Strip": "廣用酸鹼試紙",
+    "Ice Bath / Freezer Pack": "冰水浴 / 保冷冰袋",
+    "Dropper / Kitchen Spoon": "滴管 / 量匙",
+    "Mortar & Pestle / Smash": "研缽與研杵（磨碎器）",
+    "Platinum / MnO₂ Catalyst": "鉑 / 二氧化錳催化劑",
+    "Digital Probe Thermometer": "數位探針溫度計",
+    "E. coli (pGLO-GFP Strain)": "綠色螢光大腸桿菌",
+    "Bioluminescent Algae": "夜光藻（生物發光藻）",
+    "Purified Catalase Extract": "純化過氧化氫酶",
+    "Salivary Amylase": "唾液澱粉酶",
+    "Gastric Pepsin Protease": "胃蛋白酶",
+    "Pancreatic Lipase": "胰脂肪酶",
+    "Lactase Enzyme": "乳糖酶",
+    "Penicillin Antibiotic": "盤尼西林抗生素",
+    "Ampicillin Discs": "安比西林抗生素紙錠",
+    "LB Nutrient Broth": "LB 微生物營養液",
+    "Nutrient Agar Plate": "營養瓊脂培養皿",
+    "Dialysis Tubing Membrane": "半透膜透析管",
+    "Methylene Blue Stain": "亞甲藍染色劑",
+    "Spinach Chloroplast Ext.": "菠菜葉綠體萃取液",
+    "Baker's Yeast Culture": "麵包酵母菌培養液",
+    "Raw Potato Cubes": "生馬鈴薯塊",
+    "Crushed Strawberries": "壓碎的草莓果泥",
+    "Elodea Aquarium Plant": "水蘊草（水族水草）",
+    "Raw Chicken Liver": "生雞肝組織",
+    "Whole Dairy Milk": "全脂鮮乳",
+    "Kitchen Table Sugar": "家用砂糖",
+    "Cornstarch Paste": "玉米澱粉糊",
+    "Raw Egg White": "生蛋白",
+    "Fresh Pineapple Juice": "新鮮鳳梨汁（含酵素）",
+    "Fresh Apple Slices": "新鮮蘋果切片",
+    "Onion Epidermis Peel": "洋蔥表皮細胞膜",
+    "Plain Live Yogurt": "原味無糖優格（乳酸菌）",
+    "3% Peroxide (Drugstore)": "3% 藥局雙氧水",
+    "Chilled Rubbing Alcohol": "冰鎮藥用酒精",
+    "Kitchen Dish Soap": "廚房洗碗精",
+    "Compound Microscope": "複式光學顯微鏡",
+    "37°C Warm Incubator": "37°C 恆溫培養箱",
+    "Full-Spectrum Grow LED": "全光譜植物生長燈",
+    "365nm UV Fluorescence": "365nm 紫外線螢光燈",
+    "Boiling Water Bath (85°C)": "85°C 熱水浴加熱器",
+    "Kitchen Blender / Muddler": "果汁機 / 搗碎棒",
+    "Coffee Filter Funnel": "咖啡濾紙漏斗",
+    "Micropipette / Dropper": "微量吸管 / 滴管",
+    "Ice Bath Chiller (2°C)": "2°C 冰浴冷卻槽",
+    "Orbital Shaker / Stirrer": "軌道震盪器 / 攪拌器",
+    "Neodymium N52 Magnet": "N52 強力釹鐵硼磁鐵",
+    "YBCO Superconductor": "釔鋇銅氧高溫超導體",
+    "Liquid Nitrogen Coolant": "液態氮冷卻劑",
+    "Magnetic Ferrofluid": "磁性流體（磁流體）",
+    "Solenoid Copper Coil": "螺線管銅線圈",
+    "Flint Glass Prism": "火石玻璃三稜鏡",
+    "532nm Green Diode Laser": "532nm 綠光雷射筆",
+    "405nm Violet Laser": "405nm 紫光雷射筆",
+    "Mini Solid-State Tesla Coil": "迷你固態特斯拉線圈",
+    "Low-Pressure Xenon Tube": "低壓氙氣放電管",
+    "Piezoelectric Quartz": "壓電石英晶體",
+    "Peltier Thermoelectric Tile": "致冷晶片（熱電效應片）",
+    "Americium-241 Source": "鋂-241 放射源（煙霧偵測器）",
+    "Lead Radiation Brick": "防輻射鉛磚",
+    "9V Alkaline Battery": "9V 鹼性電池",
+    "Insulated Copper Wire": "漆包絕緣銅線",
+    "Steel / Iron Nail Core": "鐵釘導磁鐵芯",
+    "Glass of Tap Water": "一杯自來水",
+    "Handheld Magnifying Glass": "手持放大鏡（凸透鏡）",
+    "Pocket Plane Mirror": "隨身平面鏡",
+    "Rubber Party Balloon": "橡膠派對氣球",
+    "Wool Sweater Cloth": "羊毛衣布料",
+    "Empty Aluminum Soda Can": "空鋁製汽水罐",
+    "Wooden Ruler / Ramp": "木尺 / 傾斜軌道",
+    "Steel Marble / Toy Car": "鋼珠 / 玩具小車",
+    "Thick Rubber Band": "粗橡皮筋",
+    "Kitchen Saltwater": "食鹽水溶液",
+    "Small 3V LED Diode": "3V 小型 LED 發光二極體",
+    "Cardboard Paper Tube": "紙板圓筒",
+    "LED Pocket Flashlight": "LED 隨身手電筒",
+    "Digital Multimeter": "數位三用電表",
+    "Optical Protractor": "光學量角器",
+    "Stopwatch & Photogate": "碼錶與光電閘計時器",
+    "Geiger-Müller Counter": "蓋革輻射計數器",
+    "Hand / Rotary Vacuum Pump": "手動 / 旋轉真空抽氣泵",
+    "Oscillate / Rub / Launch": "來回移動 / 摩擦 / 發射",
+    "Magnetic Field Compass": "磁場羅盤（指北針）",
+    "Variable DC Power Supply": "可調式直流電源供應器",
+    "Cryo / Ice Bath (-196°C)": "超低溫冷卻浴 (-196°C)",
+    "Precision Gyroscope": "精密陀螺儀"
 };
 
-const originalTextMap = new WeakMap();
+// 動態文字正規表達式替換（處理如 Advanced (30), Daily Items (32), Equipment (10), 0 Items 等）
+function translateDynamicString(str) {
+    let s = str;
+    s = s.replace(/^Advanced \((\d+)\)$/, '進階材料 ($1)');
+    s = s.replace(/^Daily Items \((\d+)\)$/, '生活用品 ($1)');
+    s = s.replace(/^Equipment \((\d+)\)$/, '實驗器材 ($1)');
+    s = s.replace(/^(\d+) Items?$/, '已加入 $1 項');
+    s = s.replace(/^VOL:\s*(.+)$/, '體積：$1');
+    s = s.replace(/^SAMPLE:\s*(.+)$/, '樣本：$1');
+    s = s.replace(/^ANGLE\/PARAM:\s*(.+)$/, '角度/參數：$1');
+    s = s.replace(/^STATUS:\s*IDLE$/, '狀態：待機中');
+    s = s.replace(/^STATUS:\s*ACTIVE$/, '狀態：進行中');
+    s = s.replace(/^STATUS:\s*ALERT$/, '狀態：高度警戒');
+    s = s.replace(/^PHASE:\s*IDLE$/, '階段：待機中');
+    s = s.replace(/^(\d+)\/10 • COMPLETELY SAFE.*$/, '$1/10 • 完全安全');
+    s = s.replace(/^(\d+)\/10 • LOW HAZARD.*$/, '$1/10 • 低度風險');
+    s = s.replace(/^(\d+)\/10 • MODERATE CAUTION.*$/, '$1/10 • 中度注意');
+    s = s.replace(/^(\d+)\/10 • HIGH HAZARD.*$/, '$1/10 • 高度危險');
+    s = s.replace(/^(\d+)\/10 • EXTREME DANGER.*$/, '$1/10 • 極度危險');
+    return s;
+}
 
-function translatePageNodes(toChinese) {
-    const dict = toChinese ? ZH_DICT : null;
-    const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT, null, false);
+const originalTextNodeMap = new WeakMap();
+
+function applyTranslationToDOM(root = document.body) {
+    if (currentLang !== 'zh') return;
+    const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, null, false);
     let node;
     while ((node = walker.nextNode())) {
-        const raw = node.nodeValue.trim();
-        if (!raw) continue;
+        const raw = node.nodeValue;
+        const trimmed = raw.trim();
+        if (!trimmed) continue;
 
-        if (!originalTextMap.has(node)) {
-            originalTextMap.set(node, node.nodeValue);
+        if (!originalTextNodeMap.has(node)) {
+            originalTextNodeMap.set(node, raw);
         }
 
-        if (toChinese) {
-            const origTrimmed = originalTextMap.get(node).trim();
-            if (ZH_DICT[origTrimmed]) {
-                node.nodeValue = node.nodeValue.replace(origTrimmed, ZH_DICT[origTrimmed]);
-            } else if (ITEM_ZH[origTrimmed]) {
-                node.nodeValue = node.nodeValue.replace(origTrimmed, ITEM_ZH[origTrimmed]);
-            }
+        if (FULL_ZH_DICT[trimmed]) {
+            node.nodeValue = raw.replace(trimmed, FULL_ZH_DICT[trimmed]);
         } else {
-            node.nodeValue = originalTextMap.get(node);
+            const dyn = translateDynamicString(trimmed);
+            if (dyn !== trimmed) {
+                node.nodeValue = raw.replace(trimmed, dyn);
+            }
         }
     }
 
-    // 翻譯搜尋框提示文字
     const searchInput = document.getElementById('reagentSearchInput');
     if (searchInput) {
-        searchInput.placeholder = toChinese
-            ? "搜尋進階實驗材料、生活用品或器材..."
-            : "Search advanced materials, daily items, tools...";
+        searchInput.placeholder = "搜尋進階實驗材料、生活用品或器材...";
+    }
+}
+
+function restoreEnglishDOM() {
+    const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT, null, false);
+    let node;
+    while ((node = walker.nextNode())) {
+        if (originalTextNodeMap.has(node)) {
+            node.nodeValue = originalTextNodeMap.get(node);
+        }
+    }
+    const searchInput = document.getElementById('reagentSearchInput');
+    if (searchInput) {
+        searchInput.placeholder = "Search advanced materials, daily items, tools...";
     }
 }
 
@@ -4183,9 +4428,30 @@ function toggleLanguage() {
     currentLang = currentLang === 'en' ? 'zh' : 'en';
     const isZh = currentLang === 'zh';
     document.getElementById('langLabel').textContent = isZh ? 'English' : '繁體中文';
-    translatePageNodes(isZh);
-    if (typeof showToast === 'function') {
-        showToast(isZh ? '已切換為繁體中文介面！' : 'Switched to English UI!', 'info');
+
+    if (isZh) {
+        applyTranslationToDOM(document.body);
+        // 啟動自動監聽器：切換實驗室、點擊器材或更新數值時自動翻譯
+        if (!langObserver) {
+            langObserver = new MutationObserver(() => {
+                if (currentLang === 'zh') {
+                    applyTranslationToDOM(document.body);
+                }
+            });
+            langObserver.observe(document.body, { childList: true, subtree: true, characterData: true });
+        }
+        if (typeof showToast === 'function') showToast('已切換為完整繁體中文模式！', 'info');
+    } else {
+        if (langObserver) {
+            langObserver.disconnect();
+            langObserver = null;
+        }
+        restoreEnglishDOM();
+        // 重新刷新目前實驗室畫面以還原所有動態文字
+        if (typeof switchLabMode === 'function' && typeof labState !== 'undefined') {
+            switchLabMode(labState.activeLab, true);
+        }
+        if (typeof showToast === 'function') showToast('Switched back to English!', 'info');
     }
 }
     </script>
