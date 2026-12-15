@@ -606,6 +606,11 @@
                 <span class="text-xs text-slate-400 hidden xl:inline mr-1">Fair Demos:</span>
                 <div id="labPresetsContainer" class="flex flex-wrap items-center gap-1.5"></div>
 
+                <!-- 中英文切換按鈕 -->
+                <button id="langToggleBtn" onclick="toggleLanguage()" class="p-2 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 flex items-center gap-1.5 text-xs font-semibold cursor-pointer">
+                    <span>🌐</span>
+                    <span id="langLabel">繁體中文</span>
+                </button>
                 <!-- Sound Toggle -->
                 <button id="soundToggleBtn" onclick="toggleAudio()" class="p-2 rounded-lg bg-slate-800 text-slate-300 border border-slate-700 flex items-center gap-1 text-xs" title="Toggle Web Audio Lab Sound Effects">
                     <span id="soundLabel" class="font-mono text-cyan-400">AUDIO: ON</span>
@@ -4060,6 +4065,129 @@
             switchLabMode('chemistry', false);
             requestAnimationFrame(renderApparatusLoop);
         };
+    // =========================================================
+// 七年級科展專題：一鍵切換「繁體中文 / English」雙語小功能
+// =========================================================
+let currentLang = 'en';
+
+const ZH_DICT = {
+    // 頂部導覽與三大實驗室
+    "Chemistry Lab": "化學實驗室",
+    "Biology Lab": "生物實驗室",
+    "Physics Lab": "物理實驗室",
+    "Fair Demos:": "科展快速示範：",
+    "AUDIO: ON": "音效：開",
+    "AUDIO: OFF": "音效：關",
+
+    // 左側工作台與分類標籤
+    "Interactive Chemical Synthesis & Reaction Vessel": "互動式化學合成與反應容器",
+    "Search advanced materials, daily items, tools...": "搜尋進階實驗材料、生活用品或器材...",
+    "Release to Place in Apparatus": "放開滑鼠以放入實驗裝置",
+    "🔥 Torch / Ignite": "🔥 點火加熱",
+    "↻ Stir Mixture": "↻ 攪拌混合",
+    "✕ Reset Bench": "✕ 清空實驗台",
+    "Active Chamber Amounts & Values (Adjust mL, g, or M)": "目前裝置內的材料與用量（可調整 mL、g 或濃度）",
+    "Apparatus empty — click or drag items from Advanced, Daily Items, or Equipment above...": "目前實驗裝置是空的 — 請點擊或拖曳上方的材料與器材加入...",
+
+    // 環境控制面板
+    "Environmental & Physical Parameters": "環境與物理參數控制",
+    "Restore Baseline Defaults": "恢復預設值",
+    "Temperature": "溫度",
+    "Vessel Pressure": "容器壓力",
+    "Chamber Environment": "實驗艙氣體環境",
+    "Normal oxidative conditions.": "一般常壓有氧環境。",
+
+    // 右側監測面板與分頁
+    "Reaction Telemetry & Results": "實驗即時數據與結果",
+    "ISOLATED ANALYTICAL MONITOR • REAL-TIME": "獨立分析監測儀 • 即時更新",
+    "📋 Copy Data": "📋 複製實驗數據",
+    "⚛ Analysis & Hazard": "⚛ 原理分析與危險度",
+    "📈 Live Sensor Graph": "📈 即時感測器圖表",
+    "📝 Observation Log": "📝 實驗觀察紀錄",
+
+    // 狀態與危險星等
+    "Experiment Status": "實驗狀態",
+    "Awaiting Materials / Equipment": "等待加入實驗材料或器材",
+    "STANDBY": "待機中",
+    "Science Fair Danger Rating (1–10 Scale)": "科展安全危險等級評估（1–10 分）",
+    "1/10 • COMPLETELY SAFE": "1/10 • 完全安全",
+    "Why This Rating?": "安全評估說明：",
+    "Balanced Chemical Equation": "化學反應方程式 / 科學定律",
+    "No Active Process": "尚無進行中的反應",
+    "Enthalpy (ΔH)": "反應熱 (ΔH)",
+    "Spontaneity": "自發性",
+
+    // 四個數位感測器
+    "Internal Vessel Temp": "容器內部溫度",
+    "Digital pH Probe": "數位酸鹼值 (pH) 探針",
+    "NEUTRAL": "中性",
+    "Gas Evolution Rate": "氣體產生速率",
+    "Total Pressure": "總壓力",
+    "NOMINAL": "正常",
+    "🔬 Scientific Observation & Mechanism": "🔬 科學觀察與原理解析",
+    "Real-Time Sensor Plot (Last 30 Seconds)": "即時感測器變化曲線（最近 30 秒）",
+    "Science Fair Session Log": "科展實驗歷程紀錄",
+    "Clear Log": "清除紀錄"
+};
+
+// 常見實驗材料名稱中英對照
+const ITEM_ZH = {
+    "Distilled Water": "蒸餾水",
+    "Sodium Metal": "金屬鈉",
+    "Potassium Metal": "金屬鉀",
+    "Hydrochloric Acid": "鹽酸",
+    "Sulfuric Acid (Conc.)": "濃硫酸",
+    "Nitric Acid": "硝酸",
+    "Sodium Hydroxide": "氫氧化鈉",
+    "Copper(II) Sulfate": "硫酸銅",
+    "Zinc Granules": "鋅粒",
+    "Magnesium Ribbon": "鎂帶"
+};
+
+const originalTextMap = new WeakMap();
+
+function translatePageNodes(toChinese) {
+    const dict = toChinese ? ZH_DICT : null;
+    const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT, null, false);
+    let node;
+    while ((node = walker.nextNode())) {
+        const raw = node.nodeValue.trim();
+        if (!raw) continue;
+
+        if (!originalTextMap.has(node)) {
+            originalTextMap.set(node, node.nodeValue);
+        }
+
+        if (toChinese) {
+            const origTrimmed = originalTextMap.get(node).trim();
+            if (ZH_DICT[origTrimmed]) {
+                node.nodeValue = node.nodeValue.replace(origTrimmed, ZH_DICT[origTrimmed]);
+            } else if (ITEM_ZH[origTrimmed]) {
+                node.nodeValue = node.nodeValue.replace(origTrimmed, ITEM_ZH[origTrimmed]);
+            }
+        } else {
+            node.nodeValue = originalTextMap.get(node);
+        }
+    }
+
+    // 翻譯搜尋框提示文字
+    const searchInput = document.getElementById('reagentSearchInput');
+    if (searchInput) {
+        searchInput.placeholder = toChinese
+            ? "搜尋進階實驗材料、生活用品或器材..."
+            : "Search advanced materials, daily items, tools...";
+    }
+}
+
+function toggleLanguage() {
+    currentLang = currentLang === 'en' ? 'zh' : 'en';
+    const isZh = currentLang === 'zh';
+    document.getElementById('langLabel').textContent = isZh ? 'English' : '繁體中文';
+    translatePageNodes(isZh);
+    if (typeof showToast === 'function') {
+        showToast(isZh ? '已切換為繁體中文介面！' : 'Switched to English UI!', 'info');
+    }
+}
     </script>
 </body>
 </html>
