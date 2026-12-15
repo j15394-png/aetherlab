@@ -607,10 +607,11 @@
                 <div id="labPresetsContainer" class="flex flex-wrap items-center gap-1.5"></div>
 
                 <!-- 中英文切換按鈕 -->
-                <button id="langToggleBtn" onclick="toggleLanguage()" class="p-2 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 flex items-center gap-1.5 text-xs font-semibold cursor-pointer">
+                <button id="langToggleBtn" onclick="toggleLanguage()" class="p-2 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 flex items-center gap-1.5 text-xs font-semibold cursor-pointer" title="切換繁體中文 / English">
                     <span>🌐</span>
                     <span id="langLabel">繁體中文</span>
                 </button>
+
                 <!-- Sound Toggle -->
                 <button id="soundToggleBtn" onclick="toggleAudio()" class="p-2 rounded-lg bg-slate-800 text-slate-300 border border-slate-700 flex items-center gap-1 text-xs" title="Toggle Web Audio Lab Sound Effects">
                     <span id="soundLabel" class="font-mono text-cyan-400">AUDIO: ON</span>
@@ -4065,395 +4066,959 @@
             switchLabMode('chemistry', false);
             requestAnimationFrame(renderApparatusLoop);
         };
-// =========================================================================
-// 七年級科展專題：全網頁完整「繁體中文 / English」雙語翻譯引擎（含全部 152 項材料）
-// =========================================================================
-let currentLang = 'en';
-let langObserver = null;
 
-const FULL_ZH_DICT = {
-    // 1. 頂部與三大實驗室切換
-    "Chemistry Lab": "化學實驗室",
-    "Biology Lab": "生物實驗室",
-    "Physics Lab": "物理實驗室",
-    "Chemistry & Materials Lab • Advanced + Daily Household Items": "化學與材料實驗室 • 進階實驗藥品 + 日常生活用品",
-    "Biology & Biochemistry Lab • Advanced Cultures + Kitchen Bio Items": "生物與生化實驗室 • 進階菌種酵素 + 廚房生物材料",
-    "Physics & Engineering Lab • Advanced Apparatus + Everyday Hardware": "物理與工程實驗室 • 進階實驗儀器 + 日常五金器材",
-    "Fair Demos:": "科展快速示範：",
-    "AUDIO: ON": "音效：開",
-    "AUDIO: OFF": "音效：關",
+        // =========================================================================
+        // 七年級科展專題：100% 完整「繁體中文 / English」雙語翻譯引擎
+        // 涵蓋：全部 152 項材料名稱與簡介、化學方程式/物理定律、科學觀察與原理解析、危險度說明與歷程紀錄
+        // =========================================================================
+        let currentLang = 'en';
+        let langObserver = null;
 
-    // 2. 科展快速示範按鈕 (Presets)
-    "Elephant Toothpaste (Daily)": "大象牙膏（生活實驗）",
-    "Cola & Mentos (Daily)": "可樂加曼陀珠（生活實驗）",
-    "Golden Rain (Advanced)": "黃金雨沉澱（進階實驗）",
-    "Bleach + Ammonia (10★)": "漂白水＋氨水（10★高危險）",
-    "Strawberry DNA (Daily)": "萃取草莓 DNA（生活實驗）",
-    "Potato Catalase (Daily)": "馬鈴薯過氧化氫酶（生活實驗）",
-    "E. coli GFP Glow (Advanced)": "大腸桿菌綠色螢光（進階）",
-    "Elodea Photosynthesis": "水蘊草光合作用",
-    "DIY Nail Electromagnet (Daily)": "自製鐵釘電磁鐵（生活實驗）",
-    "Balloon & Soda Can (Daily)": "氣球與鋁罐靜電（生活實驗）",
-    "Flint Prism & Laser (Advanced)": "三稜鏡與雷射折射（進階）",
-    "Quantum Levitation (Advanced)": "超導體量子磁浮（進階）",
+        const FULL_ZH_DICT = {
+            // 1. 頂部與三大實驗室切換
+            "Chemistry Lab": "化學實驗室",
+            "Biology Lab": "生物實驗室",
+            "Physics Lab": "物理實驗室",
+            "Chemistry & Materials Lab • Advanced + Daily Household Items": "化學與材料實驗室 • 進階實驗藥品 + 日常生活用品",
+            "Biology & Biochemistry Lab • Advanced Cultures + Kitchen Bio Items": "生物與生化實驗室 • 進階菌種酵素 + 廚房生物材料",
+            "Physics & Engineering Lab • Advanced Apparatus + Everyday Hardware": "物理與工程實驗室 • 進階實驗儀器 + 日常五金器材",
+            "Fair Demos:": "科展快速示範：",
+            "AUDIO: ON": "音效：開",
+            "AUDIO: OFF": "音效：關",
 
-    // 3. 工作台與分類標籤
-    "Interactive Chemical Synthesis & Reaction Vessel": "互動式化學合成與反應容器",
-    "Culture Flask, Enzyme Reactor & Microscope Stage": "培養瓶、酵素反應器與顯微鏡載物台",
-    "Optics, Electromagnetism, Mechanics & Quantum Bench": "光學、電磁學、力學與量子實驗台",
-    "Advanced Lab": "進階實驗材料",
-    "Daily Household": "日常生活用品",
-    "supplies": "耗材與器材",
-    "Release to Place in Apparatus": "放開滑鼠以放入實驗裝置",
-    "🔥 Torch / Ignite": "🔥 點火加熱",
-    "↻ Stir Mixture": "↻ 攪拌混合",
-    "✕ Reset Bench": "✕ 清空實驗台",
-    "🔬 Microscope View": "🔬 顯微鏡視角",
-    "↻ Agitate Culture": "↻ 搖晃培養液",
-    "⚡ Pulse / Fire Beam": "⚡ 發射脈衝 / 雷射光",
-    "↻ Oscillate / Launch": "↻ 震盪 / 發射物體",
-    "Active Vessel Amounts & Values (Adjust mL, g, or M)": "目前容器內的材料與用量（可調整 mL、g 或濃度 M）",
-    "Active Biological Specimens & Reagents (Adjust mL or g)": "目前生物樣本與試劑用量（可調整 mL 或 g）",
-    "Active Apparatus & Materials (Adjust Mass, Turns, Vol)": "目前物理器材與材料參數（可調整質量、匝數、電壓）",
-    "Apparatus empty — click or drag items from Advanced, Daily Items, or Equipment above...": "目前實驗裝置是空的 — 請點擊或拖曳上方的進階材料、生活用品或器材加入...",
+            // 2. 科展快速示範按鈕 (Presets)
+            "Elephant Toothpaste (Daily)": "大象牙膏（生活實驗）",
+            "Cola & Mentos (Daily)": "可樂加曼陀珠（生活實驗）",
+            "Golden Rain (Advanced)": "黃金雨沉澱（進階實驗）",
+            "Bleach + Ammonia (10★)": "漂白水＋氨水（10★高危險）",
+            "Strawberry DNA (Daily)": "萃取草莓 DNA（生活實驗）",
+            "Potato Catalase (Daily)": "馬鈴薯過氧化氫酶（生活實驗）",
+            "E. coli GFP Glow (Advanced)": "大腸桿菌綠色螢光（進階）",
+            "Elodea Photosynthesis": "水蘊草光合作用",
+            "DIY Nail Electromagnet (Daily)": "自製鐵釘電磁鐵（生活實驗）",
+            "Balloon & Soda Can (Daily)": "氣球與鋁罐靜電（生活實驗）",
+            "Flint Prism & Laser (Advanced)": "三稜鏡與雷射折射（進階）",
+            "Quantum Levitation (Advanced)": "超導體量子磁浮（進階）",
 
-    // 4. 環境與參數控制區
-    "Environmental & Physical Parameters": "環境與物理參數控制",
-    "Incubation, Temperature & Lighting Controls": "培養條件、溫度與光照控制",
-    "Thermal, Incline/Field & Medium Parameters": "溫度、角度/磁場與介質參數",
-    "Restore Baseline Defaults": "恢復預設值",
-    "Temperature": "溫度",
-    "Vessel Pressure": "容器壓力",
-    "Chamber Atmosphere": "實驗艙氣體環境",
-    "Incubator Temp": "培養箱溫度",
-    "Incubation Time": "培養時間",
-    "Lighting / Photoperiod": "光照強度 / 光週期",
-    "Apparatus Temp": "儀器溫度",
-    "Angle / Field / Pressure": "角度 / 磁場 / 壓力參數",
-    "Chamber Medium / Beam": "實驗艙介質 / 電源設定",
-    "Normal oxidative conditions.": "一般常壓有氧環境。",
-    "Standard Air (78% N₂, 21% O₂)": "標準空氣 (78% N₂, 21% O₂)",
-    "Pure Oxygen (100% O₂)": "純氧環境 (100% O₂)",
-    "Inert Argon Gas (100% Ar)": "惰性氬氣保護 (100% Ar)",
-    "Near Vacuum (0.01 atm)": "近真空狀態 (0.01 atm)",
-    "UV Light Exposure (365 nm)": "紫外線照射 (365 nm)",
-    "Ambient Room Light (400 lux)": "一般室內光線 (400 lux)",
-    "Full-Spectrum Grow LED (10,000 lux)": "全光譜植物生長燈 (10,000 lux)",
-    "365nm UV Fluorescence Lamp": "365nm 紫外線螢光激發燈",
-    "Dark Incubation Box (0 lux)": "完全黑暗培養箱 (0 lux)",
-    "Standard Air (n = 1.0003, 1 atm)": "標準空氣介質 (n = 1.0003, 1 atm)",
-    "Evacuated Vacuum (n = 1.0000)": "抽真空環境 (n = 1.0000)",
-    "405nm UV-Violet Excitation": "405nm 紫光雷射激發",
-    "18V DC Power Boost": "18V 直流高壓電源增壓",
+            // 3. 工作台與分類標籤
+            "Interactive Chemical Synthesis & Reaction Vessel": "互動式化學合成與反應容器",
+            "Culture Flask, Enzyme Reactor & Microscope Stage": "培養瓶、酵素反應器與顯微鏡載物台",
+            "Optics, Electromagnetism, Mechanics & Quantum Bench": "光學、電磁學、力學與量子實驗台",
+            "Advanced Lab": "進階實驗材料",
+            "Daily Household": "日常生活用品",
+            "supplies": "耗材與器材",
+            "Release to Place in Apparatus": "放開滑鼠以放入實驗裝置",
+            "🔥 Torch / Ignite": "🔥 點火加熱",
+            "↻ Stir Mixture": "↻ 攪拌混合",
+            "✕ Reset Bench": "✕ 清空實驗台",
+            "🔬 Microscope View": "🔬 顯微鏡視角",
+            "↻ Agitate Culture": "↻ 搖晃培養液",
+            "⚡ Pulse / Fire Beam": "⚡ 發射脈衝 / 雷射光",
+            "↻ Oscillate / Launch": "↻ 震盪 / 發射物體",
+            "Active Vessel Amounts & Values (Adjust mL, g, or M)": "目前容器內的材料與用量（可調整 mL、g 或濃度 M）",
+            "Active Biological Specimens & Reagents (Adjust mL or g)": "目前生物樣本與試劑用量（可調整 mL 或 g）",
+            "Active Apparatus & Materials (Adjust Mass, Turns, Vol)": "目前物理器材與材料參數（可調整質量、匝數、電壓）",
+            "Apparatus empty — click or drag items from Advanced, Daily Items, or Equipment above...": "目前實驗裝置是空的 — 請點擊或拖曳上方的進階材料、生活用品或器材加入...",
 
-    // 5. 右側即時數據監測面板
-    "Reaction Telemetry & Results": "化學反應即時數據與結果",
-    "Biometrics & Culture Telemetry": "生物指標與培養即時數據",
-    "Physics Instrumentation & Telemetry": "物理儀器測量與即時數據",
-    "ISOLATED ANALYTICAL MONITOR • REAL-TIME": "獨立分析監測儀 • 即時更新",
-    "ISOLATED BIOSCIENCE MONITOR • REAL-TIME": "獨立生物科學監測儀 • 即時更新",
-    "ISOLATED INSTRUMENTATION MONITOR • REAL-TIME": "獨立物理儀器監測儀 • 即時更新",
-    "📋 Copy Data": "📋 複製實驗數據",
-    "⚛ Analysis & Hazard": "⚛ 原理分析與危險度",
-    "📈 Live Sensor Graph": "📈 即時感測器圖表",
-    "📝 Observation Log": "📝 實驗觀察紀錄",
-    "Experiment Status": "實驗狀態",
-    "Awaiting Materials / Equipment": "等待加入實驗材料或器材",
-    "Awaiting Bio Specimen / Reagents": "等待加入生物樣本或試劑",
-    "Awaiting Physics Apparatus": "等待放置物理實驗器材",
-    "STANDBY": "待機中",
-    "ACTIVE": "進行中",
-    "HIGH ALERT": "高度危險警告",
-    "Science Fair Danger Rating (1–10 Scale)": "科展安全危險等級評估（1–10 分）",
-    "Why This Rating?": "安全評估說明：",
-    "Balanced Chemical Equation": "平衡化學反應方程式",
-    "Biochemical Pathway / Cellular Process": "生化反應路徑 / 細胞作用機制",
-    "Governing Physical Law & Formula": "核心物理定律與公式",
-    "No Active Process": "尚無進行中的反應",
-    "Enthalpy (ΔH)": "反應熱 (ΔH)",
-    "Spontaneity": "自發性",
-    "Metabolic ΔG": "代謝自由能 ΔG",
-    "Enzyme / Cell State": "酵素 / 細胞狀態",
-    "Energy / Work": "能量 / 作功",
-    "Field / Wave Regime": "場域 / 波動狀態",
+            // 4. 環境與參數控制區
+            "Environmental & Physical Parameters": "環境與物理參數控制",
+            "Incubation, Temperature & Lighting Controls": "培養條件、溫度與光照控制",
+            "Thermal, Incline/Field & Medium Parameters": "溫度、角度/磁場與介質參數",
+            "Restore Baseline Defaults": "恢復預設值",
+            "Temperature": "溫度",
+            "Vessel Pressure": "容器壓力",
+            "Chamber Atmosphere": "實驗艙氣體環境",
+            "Incubator Temp": "培養箱溫度",
+            "Incubation Time": "培養時間",
+            "Lighting / Photoperiod": "光照強度 / 光週期",
+            "Apparatus Temp": "儀器溫度",
+            "Angle / Field / Pressure": "角度 / 磁場 / 壓力參數",
+            "Chamber Medium / Beam": "實驗艙介質 / 電源設定",
+            "Normal oxidative conditions.": "一般常壓有氧環境。",
+            "Standard Air (78% N₂, 21% O₂)": "標準空氣 (78% N₂, 21% O₂)",
+            "Pure Oxygen (100% O₂)": "純氧環境 (100% O₂)",
+            "Inert Argon Gas (100% Ar)": "惰性氬氣保護 (100% Ar)",
+            "Near Vacuum (0.01 atm)": "近真空狀態 (0.01 atm)",
+            "UV Light Exposure (365 nm)": "紫外線照射 (365 nm)",
+            "Ambient Room Light (400 lux)": "一般室內光線 (400 lux)",
+            "Full-Spectrum Grow LED (10,000 lux)": "全光譜植物生長燈 (10,000 lux)",
+            "365nm UV Fluorescence Lamp": "365nm 紫外線螢光激發燈",
+            "Dark Incubation Box (0 lux)": "完全黑暗培養箱 (0 lux)",
+            "Standard Air (n = 1.0003, 1 atm)": "標準空氣介質 (n = 1.0003, 1 atm)",
+            "Evacuated Vacuum (n = 1.0000)": "抽真空環境 (n = 1.0000)",
+            "405nm UV-Violet Excitation": "405nm 紫光雷射激發",
+            "18V DC Power Boost": "18V 直流高壓電源增壓",
 
-    // 6. 四大數位感測器與紀錄表
-    "Internal Vessel Temp": "容器內部溫度",
-    "Incubation Temp": "培養環境溫度",
-    "Apparatus Temp": "裝置溫度",
-    "Digital pH Probe": "數位酸鹼值 (pH) 探針",
-    "Medium pH Probe": "培養液酸鹼值 (pH)",
-    "Voltage / Refraction": "電壓 / 折射率讀數",
-    "NEUTRAL": "中性",
-    "ACIDIC": "酸性",
-    "BASIC": "鹼性",
-    "Gas Evolution Rate": "氣體產生速率",
-    "O₂ / CO₂ Gas Exchange": "氧氣 / 二氧化碳氣體交換",
-    "Flux / Velocity / Rate": "磁通量 / 速度 / 速率",
-    "Total Pressure": "容器總壓力",
-    "Cell Density / Activity": "細胞密度 / 酵素活性",
-    "System Pressure / Dose": "系統壓力 / 輻射劑量",
-    "NOMINAL": "正常",
-    "🔬 Scientific Observation & Mechanism": "🔬 科學觀察與原理解析",
-    "Real-Time Sensor Plot (Last 30 Seconds)": "即時感測器變化曲線（最近 30 秒）",
-    "Reaction Rate Factor (Arrhenius k):": "反應速率倍率 (阿瑞尼士常數 k)：",
-    "Enzyme / Growth Rate Multiplier:": "酵素反應 / 生長速率倍率：",
-    "Energy Conversion Efficiency:": "能量轉換效率：",
-    "Science Fair Session Log": "科展實驗歷程紀錄",
-    "Clear Log": "清除紀錄",
+            // 5. 右側即時數據監測面板與狀態
+            "Reaction Telemetry & Results": "化學反應即時數據與結果",
+            "Biometrics & Culture Telemetry": "生物指標與培養即時數據",
+            "Physics Instrumentation & Telemetry": "物理儀器測量與即時數據",
+            "ISOLATED ANALYTICAL MONITOR • REAL-TIME": "獨立分析監測儀 • 即時更新",
+            "ISOLATED BIOSCIENCE MONITOR • REAL-TIME": "獨立生物科學監測儀 • 即時更新",
+            "ISOLATED INSTRUMENTATION MONITOR • REAL-TIME": "獨立物理儀器監測儀 • 即時更新",
+            "📋 Copy Data": "📋 複製實驗數據",
+            "⚛ Analysis & Hazard": "⚛ 原理分析與危險度",
+            "📈 Live Sensor Graph": "📈 即時感測器圖表",
+            "📝 Observation Log": "📝 實驗觀察紀錄",
+            "Experiment Status": "實驗狀態",
+            "Awaiting Materials / Equipment": "等待加入實驗材料或器材",
+            "Awaiting Reagents / Items": "等待加入實驗試劑或材料",
+            "Awaiting Bio Specimen / Reagents": "等待加入生物樣本或試劑",
+            "Awaiting Physics Apparatus": "等待放置物理實驗器材",
+            "Physical Solution / Mixture": "物理混合溶液 / 混合物",
+            "Biological Sample Prepared": "生物樣本已準備就緒",
+            "Apparatus Configured on Bench": "物理實驗裝置已配置完成",
+            "STANDBY": "待機中",
+            "ACTIVE": "進行中",
+            "HIGH ALERT": "高度危險警告",
+            "Science Fair Danger Rating (1–10 Scale)": "科展安全危險等級評估（1–10 分）",
+            "Why This Rating?": "安全評估說明：",
+            "Balanced Chemical Equation": "平衡化學反應方程式",
+            "Biochemical Pathway / Cellular Process": "生化反應路徑 / 細胞作用機制",
+            "Governing Physical Law & Formula": "核心物理定律與公式",
+            "No Active Process": "尚無進行中的反應",
+            "Non-Reactive Mixture": "無自發化學反應之混合物",
+            "Enthalpy (ΔH)": "反應熱 (ΔH)",
+            "Spontaneity": "自發性",
+            "Metabolic ΔG": "代謝自由能 ΔG",
+            "Enzyme / Cell State": "酵素 / 細胞狀態",
+            "Energy / Work": "能量 / 作功",
+            "Field / Wave Regime": "場域 / 波動狀態",
 
-    // 7. 全部 152 項實驗材料與器材名稱 (化學 + 生物 + 物理)
-    "Distilled Water": "蒸餾水",
-    "Sodium Metal": "金屬鈉",
-    "Potassium Metal": "金屬鉀",
-    "Hydrochloric Acid": "鹽酸",
-    "Sulfuric Acid (Conc.)": "濃硫酸",
-    "Nitric Acid": "硝酸",
-    "Sodium Hydroxide": "氫氧化鈉",
-    "Copper(II) Sulfate": "硫酸銅",
-    "Zinc Granules": "鋅粒",
-    "Magnesium Ribbon": "鎂帶",
-    "Aluminum Powder": "鋁粉",
-    "Copper Turnings": "銅屑",
-    "Iron Filings": "鐵粉",
-    "Calcium Turnings": "金屬鈣粒",
-    "Potass. Permanganate": "過錳酸鉀",
-    "Lab Peroxide (30%)": "高濃度雙氧水 (30%)",
-    "Silver Nitrate": "硝酸銀",
-    "Potassium Iodide": "碘化鉀",
-    "Lead(II) Nitrate": "硝酸鉛",
-    "Iron(III) Chloride": "氯化鐵",
-    "Potass. Thiocyanate": "硫氰酸鉀",
-    "Barium Chloride": "氯化鋇",
-    "Calcium Carbide": "電石（碳化鈣）",
-    "Ammonium Nitrate": "硝酸銨",
-    "Iodine Crystals": "碘晶體",
-    "Sodium Thiosulfate": "硫代硫酸鈉（海波）",
-    "Phenolphthalein": "酚酞指示劑",
-    "Bromothymol Blue": "溴瑞香草酚藍 (BTB)",
-    "Luminol Solution": "魯米諾發光液",
-    "Liquid Nitrogen": "液態氮 (-196°C)",
-    "Baking Soda": "小蘇打粉（碳酸氫鈉）",
-    "White Vinegar": "白醋（5% 醋酸）",
-    "Household Peroxide": "家用雙氧水 (3%)",
-    "Dish Soap": "洗碗精",
-    "Cola / Soda": "可樂 / 碳酸汽水",
-    "Mentos Mint": "薄荷曼陀珠",
-    "Table Salt": "食鹽（氯化鈉）",
-    "Household Bleach": "家用漂白水",
-    "Ammonia Cleaner": "氨水清潔劑",
-    "Lemon Juice": "新鮮檸檬汁",
-    "Steel Wool Pad": "鋼絲絨刷",
-    "Rubbing Alcohol": "藥用酒精 (70%)",
-    "Vegetable Oil": "食用植物油",
-    "Alka-Seltzer Tab": "發泡胃藥錠",
-    "Dry Ice Pellet": "乾冰塊（固態二氧化碳）",
-    "Table Sugar": "白砂糖（蔗糖）",
-    "Cornstarch Powder": "玉米澱粉",
-    "Whole Milk": "全脂鮮奶",
-    "Active Dry Yeast": "活性乾酵母粉",
-    "Crushed Eggshell": "碎蛋殼（碳酸鈣）",
-    "Red Cabbage Juice": "紫高麗菜汁指示劑",
-    "Drain Cleaner (Lye)": "水管疏通劑（片鹼）",
-    "Nail Polish Remover": "去光水（丙酮）",
-    "Styrofoam Cup": "保麗龍杯",
-    "School PVA Glue": "白膠（聚醋酸乙烯酯）",
-    "Borax Laundry Booster": "硼砂粉",
-    "Aluminum Foil": "廚房鋁箔紙",
-    "Tarnished Penny": "氧化生鏽的銅幣",
-    "Black Coffee": "黑咖啡",
-    "Golden Honey": "蜂蜜",
-    "All-Purpose Flour": "中筋麵粉",
-    "Tonic Water": "通寧水（含奎寧）",
-    "Bunsen / Kitchen Torch": "本生燈 / 噴火槍",
-    "Magnetic Stirrer / Spoon": "電磁攪拌器 / 攪拌棒",
-    "9V Battery Electrodes": "9V 電池電解電極",
-    "UV Blacklight Flashlight": "紫外線驗鈔燈手電筒",
-    "Universal pH Test Strip": "廣用酸鹼試紙",
-    "Ice Bath / Freezer Pack": "冰水浴 / 保冷冰袋",
-    "Dropper / Kitchen Spoon": "滴管 / 量匙",
-    "Mortar & Pestle / Smash": "研缽與研杵（磨碎器）",
-    "Platinum / MnO₂ Catalyst": "鉑 / 二氧化錳催化劑",
-    "Digital Probe Thermometer": "數位探針溫度計",
-    "E. coli (pGLO-GFP Strain)": "綠色螢光大腸桿菌",
-    "Bioluminescent Algae": "夜光藻（生物發光藻）",
-    "Purified Catalase Extract": "純化過氧化氫酶",
-    "Salivary Amylase": "唾液澱粉酶",
-    "Gastric Pepsin Protease": "胃蛋白酶",
-    "Pancreatic Lipase": "胰脂肪酶",
-    "Lactase Enzyme": "乳糖酶",
-    "Penicillin Antibiotic": "盤尼西林抗生素",
-    "Ampicillin Discs": "安比西林抗生素紙錠",
-    "LB Nutrient Broth": "LB 微生物營養液",
-    "Nutrient Agar Plate": "營養瓊脂培養皿",
-    "Dialysis Tubing Membrane": "半透膜透析管",
-    "Methylene Blue Stain": "亞甲藍染色劑",
-    "Spinach Chloroplast Ext.": "菠菜葉綠體萃取液",
-    "Baker's Yeast Culture": "麵包酵母菌培養液",
-    "Raw Potato Cubes": "生馬鈴薯塊",
-    "Crushed Strawberries": "壓碎的草莓果泥",
-    "Elodea Aquarium Plant": "水蘊草（水族水草）",
-    "Raw Chicken Liver": "生雞肝組織",
-    "Whole Dairy Milk": "全脂鮮乳",
-    "Kitchen Table Sugar": "家用砂糖",
-    "Cornstarch Paste": "玉米澱粉糊",
-    "Raw Egg White": "生蛋白",
-    "Fresh Pineapple Juice": "新鮮鳳梨汁（含酵素）",
-    "Fresh Apple Slices": "新鮮蘋果切片",
-    "Onion Epidermis Peel": "洋蔥表皮細胞膜",
-    "Plain Live Yogurt": "原味無糖優格（乳酸菌）",
-    "3% Peroxide (Drugstore)": "3% 藥局雙氧水",
-    "Chilled Rubbing Alcohol": "冰鎮藥用酒精",
-    "Kitchen Dish Soap": "廚房洗碗精",
-    "Compound Microscope": "複式光學顯微鏡",
-    "37°C Warm Incubator": "37°C 恆溫培養箱",
-    "Full-Spectrum Grow LED": "全光譜植物生長燈",
-    "365nm UV Fluorescence": "365nm 紫外線螢光燈",
-    "Boiling Water Bath (85°C)": "85°C 熱水浴加熱器",
-    "Kitchen Blender / Muddler": "果汁機 / 搗碎棒",
-    "Coffee Filter Funnel": "咖啡濾紙漏斗",
-    "Micropipette / Dropper": "微量吸管 / 滴管",
-    "Ice Bath Chiller (2°C)": "2°C 冰浴冷卻槽",
-    "Orbital Shaker / Stirrer": "軌道震盪器 / 攪拌器",
-    "Neodymium N52 Magnet": "N52 強力釹鐵硼磁鐵",
-    "YBCO Superconductor": "釔鋇銅氧高溫超導體",
-    "Liquid Nitrogen Coolant": "液態氮冷卻劑",
-    "Magnetic Ferrofluid": "磁性流體（磁流體）",
-    "Solenoid Copper Coil": "螺線管銅線圈",
-    "Flint Glass Prism": "火石玻璃三稜鏡",
-    "532nm Green Diode Laser": "532nm 綠光雷射筆",
-    "405nm Violet Laser": "405nm 紫光雷射筆",
-    "Mini Solid-State Tesla Coil": "迷你固態特斯拉線圈",
-    "Low-Pressure Xenon Tube": "低壓氙氣放電管",
-    "Piezoelectric Quartz": "壓電石英晶體",
-    "Peltier Thermoelectric Tile": "致冷晶片（熱電效應片）",
-    "Americium-241 Source": "鋂-241 放射源（煙霧偵測器）",
-    "Lead Radiation Brick": "防輻射鉛磚",
-    "9V Alkaline Battery": "9V 鹼性電池",
-    "Insulated Copper Wire": "漆包絕緣銅線",
-    "Steel / Iron Nail Core": "鐵釘導磁鐵芯",
-    "Glass of Tap Water": "一杯自來水",
-    "Handheld Magnifying Glass": "手持放大鏡（凸透鏡）",
-    "Pocket Plane Mirror": "隨身平面鏡",
-    "Rubber Party Balloon": "橡膠派對氣球",
-    "Wool Sweater Cloth": "羊毛衣布料",
-    "Empty Aluminum Soda Can": "空鋁製汽水罐",
-    "Wooden Ruler / Ramp": "木尺 / 傾斜軌道",
-    "Steel Marble / Toy Car": "鋼珠 / 玩具小車",
-    "Thick Rubber Band": "粗橡皮筋",
-    "Kitchen Saltwater": "食鹽水溶液",
-    "Small 3V LED Diode": "3V 小型 LED 發光二極體",
-    "Cardboard Paper Tube": "紙板圓筒",
-    "LED Pocket Flashlight": "LED 隨身手電筒",
-    "Digital Multimeter": "數位三用電表",
-    "Optical Protractor": "光學量角器",
-    "Stopwatch & Photogate": "碼錶與光電閘計時器",
-    "Geiger-Müller Counter": "蓋革輻射計數器",
-    "Hand / Rotary Vacuum Pump": "手動 / 旋轉真空抽氣泵",
-    "Oscillate / Rub / Launch": "來回移動 / 摩擦 / 發射",
-    "Magnetic Field Compass": "磁場羅盤（指北針）",
-    "Variable DC Power Supply": "可調式直流電源供應器",
-    "Cryo / Ice Bath (-196°C)": "超低溫冷卻浴 (-196°C)",
-    "Precision Gyroscope": "精密陀螺儀"
-};
+            // 6. 平衡化學反應方程式 / 反應類型 / 自由能 / 感測器
+            "— Add Advanced or Daily items from the shelf —": "— 請從左側實驗架加入進階材料或生活用品 —",
+            "— Add Advanced Chemicals or Daily Household Items —": "— 請從左側加入進階化學藥品或日常生活用品 —",
+            "— Add Advanced Bio Cultures or Daily Kitchen Bio Items —": "— 請從左側加入進階生物菌種或廚房生物材料 —",
+            "— Add Advanced Physics Apparatus or Daily Hardware Items —": "— 請從左側加入進階物理儀器或日常五金器材 —",
+            "ΔG ≈ 0 (Equilibrium)": "ΔG ≈ 0（平衡狀態）",
+            "ΔG < 0 (Spontaneous)": "ΔG < 0（自發反應）",
+            "ΔG << 0 (Spontaneous)": "ΔG << 0（劇烈自發反應）",
+            "ΔG << 0 (Explosive)": "ΔG << 0（劇烈爆炸性反應）",
+            "ΔG << 0": "ΔG << 0（極易自發進行）",
+            "ΔG < 0": "ΔG < 0（可自發進行）",
+            "ΔG < 0 (Anaerobic ATP)": "ΔG < 0（無氧呼吸產生 ATP）",
+            "ΔG < 0 (Entropy-Driven)": "ΔG < 0（熵增驅動吸熱）",
+            "ΔG < 0 (Ksp = 9.8 × 10⁻⁹)": "ΔG < 0（難溶沉澱 Ksp = 9.8 × 10⁻⁹）",
+            "ΔG < 0 (Michaelis-Menten)": "ΔG < 0（酵素米氏動力學催化）",
+            "ΔG > 0 (9V DC Driven)": "ΔG > 0（由 9V 直流電驅動電解）",
+            "ΔG > 0 for Mixing": "ΔG > 0（互不相溶、分層狀態）",
+            "ΔG ≈ 0": "ΔG ≈ 0（動態平衡）",
+            "Internal Vessel Temp": "容器內部溫度",
+            "Incubation Temp": "培養環境溫度",
+            "Apparatus Temp": "裝置溫度",
+            "Digital pH Probe": "數位酸鹼值 (pH) 探針",
+            "Medium pH Probe": "培養液酸鹼值 (pH)",
+            "Voltage / Refraction": "電壓 / 折射率讀數",
+            "0–14 Scale": "0–14 酸鹼刻度",
+            "Optimum 6.5–7.5": "最適範圍 6.5–7.5",
+            "Live Probe": "即時探測讀數",
+            "NEUTRAL": "中性",
+            "ACIDIC": "酸性",
+            "BASIC": "鹼性",
+            "Gas Evolution Rate": "氣體產生速率",
+            "O₂ / CO₂ Gas Exchange": "氧氣 / 二氧化碳氣體交換",
+            "Flux / Velocity / Rate": "磁通量 / 速度 / 速率",
+            "Total Pressure": "容器總壓力",
+            "Cell Density / Activity": "細胞密度 / 酵素活性",
+            "System Pressure / Dose": "系統壓力 / 輻射劑量",
+            "NOMINAL": "正常",
+            "HIGH PRESS.": "高壓警戒",
+            "LOW PRESS.": "低壓狀態",
+            "OPEN CIRCUIT": "斷路狀態",
+            "DC CIRCUIT": "直流迴路導通",
+            "INDUCED EMF": "產生感應電動勢",
+            "MEISSNER STATE": "麥斯納超導磁浮態",
+            "NORMAL STATE": "一般常溫態（非超導）",
+            "ROSENSWEIG": "磁流體尖峰現象",
+            "REFRACTED": "光線折射中",
+            "RAINBOW DISP.": "彩虹光譜色散",
+            "IONIZED GAS": "氣體游離電漿態",
+            "RF HIGH VOLT": "高頻高壓電場",
+            "STATIC CHARGE": "靜電感應帶電",
+            "INCLINE θ": "斜面重力下滑",
+            "KINETIC E": "動能轉換中",
+            "ALPHA ACTIVE": "偵測到 α 粒子輻射",
+            "SHIELDED": "鉛磚輻射屏蔽中",
+            "GROWING": "菌落生長繁殖中",
+            "INHIBITED": "細菌生長受抑制",
+            "FERMENTING": "無氧發酵產氣中",
+            "DENATURED": "高溫變性失活",
+            "DIGESTED": "大分子分解完成",
+            "PRECIPITATED": "沉澱析出完成",
+            "O₂ EVOLVING": "光合作用釋放氧氣",
+            "DARK PHASE": "黑暗期呼吸作用",
+            "GFP GLOW!": "綠色螢光表現！",
+            "RED FLUOR.": "葉綠素紅色螢光",
+            "BIOLUMINESCENT": "生物冷光發光中",
+            "🔬 Scientific Observation & Mechanism": "🔬 科學觀察與原理解析",
+            "Real-Time Sensor Plot (Last 30 Seconds)": "即時感測器變化曲線（最近 30 秒）",
+            "Reaction Rate Factor (Arrhenius k):": "反應速率倍率 (阿瑞尼士常數 k)：",
+            "Enzyme / Growth Rate Multiplier:": "酵素反應 / 生長速率倍率：",
+            "Energy Conversion Efficiency:": "能量轉換效率：",
+            "Science Fair Session Log": "科展實驗歷程紀錄",
+            "Clear Log": "清除紀錄",
 
-// 動態文字正規表達式替換（處理如 Advanced (30), Daily Items (32), Equipment (10), 0 Items 等）
-function translateDynamicString(str) {
-    let s = str;
-    s = s.replace(/^Advanced \((\d+)\)$/, '進階材料 ($1)');
-    s = s.replace(/^Daily Items \((\d+)\)$/, '生活用品 ($1)');
-    s = s.replace(/^Equipment \((\d+)\)$/, '實驗器材 ($1)');
-    s = s.replace(/^(\d+) Items?$/, '已加入 $1 項');
-    s = s.replace(/^VOL:\s*(.+)$/, '體積：$1');
-    s = s.replace(/^SAMPLE:\s*(.+)$/, '樣本：$1');
-    s = s.replace(/^ANGLE\/PARAM:\s*(.+)$/, '角度/參數：$1');
-    s = s.replace(/^STATUS:\s*IDLE$/, '狀態：待機中');
-    s = s.replace(/^STATUS:\s*ACTIVE$/, '狀態：進行中');
-    s = s.replace(/^STATUS:\s*ALERT$/, '狀態：高度警戒');
-    s = s.replace(/^PHASE:\s*IDLE$/, '階段：待機中');
-    s = s.replace(/^(\d+)\/10 • COMPLETELY SAFE.*$/, '$1/10 • 完全安全');
-    s = s.replace(/^(\d+)\/10 • LOW HAZARD.*$/, '$1/10 • 低度風險');
-    s = s.replace(/^(\d+)\/10 • MODERATE CAUTION.*$/, '$1/10 • 中度注意');
-    s = s.replace(/^(\d+)\/10 • HIGH HAZARD.*$/, '$1/10 • 高度危險');
-    s = s.replace(/^(\d+)\/10 • EXTREME DANGER.*$/, '$1/10 • 極度危險');
-    return s;
-}
+            // 7. 反應標題、類型與科學原理解析（固定字串完整翻譯）
+            "LETHAL TOXIC GAS RELEASE!": "致命毒氣外洩警告！",
+            "Hazardous Household Redox": "危險家用清潔劑氧化還原反應",
+            "10/10 Maximum Danger: Mixing everyday household bleach (NaClO) and ammonia cleaner (NH₃) produces toxic chloramine vapors (NH₂Cl) and chlorine gas that damage lungs.": "10/10 最高危險等級：將日常漂白水 (NaClO) 與氨水清潔劑 (NH₃) 混合會產生劇毒的氯胺蒸氣 (NH₂Cl) 與氯氣，會嚴重灼傷呼吸道與肺部。",
+            "VIOLENT POTASSIUM DETONATION!": "金屬鉀遇水劇烈爆炸！",
+            "VIOLENT SODIUM EXPLOSION!": "金屬鈉遇水劇烈爆炸！",
+            "Violent Alkali Single-Replacement": "鹼金屬劇烈單置換反應",
+            "CARBON SNAKE DEHYDRATION!": "濃硫酸脫水黑碳蛇反應！",
+            "Acid-Catalyzed Dehydration": "強酸催化脫水反應",
+            "9/10 Severe Danger: Concentrated H₂SO₄ strips H₂O from table sugar, boiling vigorously and emitting toxic sulfur dioxide gas.": "9/10 高度危險：濃硫酸會強行奪取蔗糖中的水分子，產生劇烈沸騰並釋放刺鼻有毒的二氧化硫氣體。",
+            "Concentrated sulfuric acid turns white table sugar into a rising column of elemental black carbon.": "濃硫酸將白色的砂糖脫水碳化，膨脹成一根不斷往上冒出的黑色多孔碳柱。",
+            "ACETYLENE TORCH COMBUSTION!": "乙炔氣體點火燃燒！",
+            "ACETYLENE GAS EVOLUTION": "電石加水產生乙炔氣體",
+            "Hydrolysis / Alkyne Generation": "水解產生炔類氣體反應",
+            "8/10 High Danger: Calcium carbide + water generates flammable acetylene gas (C₂H₂).": "8/10 高度危險：電石（碳化鈣）遇水會產生極易燃燒爆炸的乙炔氣體 (C₂H₂)。",
+            "HYDROGEN GAS IGNITION!": "氫氣點火燃燒爆炸！",
+            "CAUSTIC HYDROGEN EVOLUTION": "強鹼腐蝕鋁箔產生氫氣",
+            "Amphoteric Metal Oxidation": "兩性金屬與強鹼氧化還原反應",
+            "8/10 High Danger: Lye / NaOH dissolves aluminum foil while boiling caustic mist and releasing explosive H₂ gas.": "8/10 高度危險：通樂（氫氧化鈉）溶解鋁箔時會產生高溫腐蝕性鹼霧，並釋放易燃易爆的氫氣。",
+            "FLOUR DUST FLASH FIRE!": "麵粉粉塵閃燃氣爆！",
+            "SOLVENT VAPOR COMBUSTION!": "有機溶劑蒸氣燃燒！",
+            "Exothermic Organic Combustion": "有機物放熱燃燒反應",
+            "7–8/10 High Danger: Ignited rubbing alcohol, acetone, or dispersed flour dust burns rapidly with high radiant heat.": "7–8/10 高度危險：點燃的藥用酒精、丙酮去光水或懸浮在空氣中的麵粉粉塵會瞬間劇烈燃燒並釋放高熱。",
+            "Ignited organic fuel combusts rapidly in oxygen.": "點燃的有機燃料與空氣中的氧氣迅速發生放熱燃燒反應。",
+            "NITRIC ACID OXIDATION (NO₂ GAS)": "硝酸氧化銅金屬（產生紅棕色 NO₂ 毒氣）",
+            "Oxidizing Acid-Metal Redox": "氧化性酸與金屬氧化還原反應",
+            "8/10 High Danger: Nitric acid dissolves copper into blue Cu(NO₃)₂ while releasing toxic brown NO₂ fumes.": "8/10 高度危險：硝酸會溶解銅並形成藍色的硝酸銅溶液，同時釋放有毒的紅棕色二氧化氮氣體。",
+            "Copper penny/turnings dissolve into blue copper nitrate while evolving brown NO₂ gas.": "銅幣或銅屑在硝酸中逐漸溶解，溶液變成藍綠色並冒出紅棕色的二氧化氮氣體。",
+            "MAGNESIUM UV WHITE FLAME": "鎂帶燃燒發出刺眼白光與紫外線",
+            "Exothermic Metal Synthesis": "金屬劇烈放熱化合反應",
+            "7/10 High Danger: Burning magnesium emits blinding UV radiation and burns at 3,100°C.": "7/10 高度危險：燃燒中的鎂帶溫度高達 3,100°C，並會發出足以傷眼的強烈紫外線與白光。",
+            "Magnesium ribbon burns with a brilliant white-UV flame, leaving white MgO ash.": "鎂帶在空氣中劇烈燃燒並發出耀眼的白色強光，反應後留下白色的氧化鎂粉末。",
+            "ELEPHANT TOOTHPASTE FOAM!": "大象牙膏催化噴發泡沫！",
+            "Catalytic Disproportionation": "催化劑加速雙氧水分解反應",
+            "6/10 Hazard: 30% lab peroxide causes skin blanching burns and hot steam.": "6/10 中高度危險：30% 實驗室級高濃度雙氧水會腐蝕灼傷皮膚，並產生高溫水蒸氣。",
+            "4/10 Rating: Household 3% peroxide + baker’s yeast + dish soap safely erupts into warm O₂ foam!": "4/10 低度注意：使用家用 3% 雙氧水加上酵母粉與洗碗精，能安全地噴發溫熱的氧氣泡沫！",
+            "BAKING SODA VOLCANO FOAM!": "小蘇打加酸火山噴發泡沫！",
+            "EFFERVESCENT CO₂ EVOLUTION": "酸鹼中和產生二氧化碳氣泡",
+            "Acid-Carbonate Neutralization": "酸與碳酸鹽類中和反應",
+            "2/10 Rating: Food-grade baking soda/eggshell + vinegar/lemon juice safely releases harmless CO₂ gas.": "2/10 非常安全：食用級小蘇打粉（或蛋殼）加上白醋或檸檬汁，只會產生無毒的二氧化碳氣泡。",
+            "COLA & MENTOS CO₂ GEYSER!": "可樂加曼陀珠噴泉噴發！",
+            "Physical Heterogeneous Nucleation": "物理性異相成核作用",
+            "3/10 Rating: Purely physical heterogeneous nucleation (no toxic chemicals), but creates a high-velocity sticky soda spray.": "3/10 低度注意：這是純物理現象（沒有化學毒性），但會噴出高壓黏膩的可樂水柱，請注意環境清潔。",
+            "GOLDEN RAIN PRECIPITATE (PbI₂)": "黃金雨結晶沉澱反應 (PbI₂)",
+            "Double-Replacement Precipitation": "複分解沉澱反應",
+            "6/10 Moderate-High Danger: Sparkling yellow Lead(II) Iodide crystals are visually stunning, but Lead salts require gloves and proper waste disposal.": "6/10 中高度危險：金黃色閃亮的碘化鉛結晶非常美麗，但鉛離子屬於重金屬有毒物質，實驗時須戴手套並妥善回收。",
+            "Shimmering golden-yellow hexagonal PbI₂ crystals precipitate from solution!": "兩種無色透明溶液混合後，瞬間析出閃閃發亮的金黃色六角形碘化鉛結晶沉澱！",
+            "BLOOD-RED COMPLEX ([Fe(SCN)]²⁺)": "血紅色硫氰化鐵錯離子反應",
+            "Coordination Complex Equilibrium": "錯離子化學平衡反應",
+            "4/10 Rating: Iron(III) chloride is mildly corrosive/staining; keep thiocyanates away from strong concentrated acids.": "4/10 低度注意：氯化鐵具有輕微腐蝕性且容易染色，請勿將硫氰酸鉀與濃酸混合。",
+            "Pale yellow Fe³⁺ and colorless SCN⁻ form a deep crimson-red coordination complex.": "淡黃色的鐵離子 (Fe³⁺) 與無色的硫氰酸根離子 (SCN⁻) 結合，形成深血紅色的錯離子溶液。",
+            "FORENSIC LUMINOL BLUE GLOW!": "鑑識科學魯米諾藍光反應！",
+            "Chemiluminescent Oxidation": "化學發光氧化反應",
+            "4/10 Rating: Forensic luminol solution is alkaline and uses peroxide/bleach; safe with goggles and gloves.": "4/10 低度注意：魯米諾試劑呈鹼性並搭配氧化劑使用，配戴護目鏡與手套操作即可安全觀察。",
+            "Excited 3-aminophthalate ions emit cold, glowing 425 nm forensic blue light!": "魯米諾被氧化後產生處於激發態的分子，回到基態時會釋放出 425 nm 的神祕冷藍光（常用於刑案血跡鑑識）。",
+            "QUININE UV FLUORESCENCE": "通寧水奎寧紫外線螢光現象",
+            "Photoluminescence / Fluorescence": "光致發光 / 螢光效應",
+            "2/10 Rating: Tonic water is safe to drink; avoid shining 365nm UV flashlights into eyes.": "2/10 非常安全：通寧水是安全飲品，只需注意不要將 365nm 紫外線燈直射眼睛即可。",
+            "Quinine molecules in tonic water absorb 365nm UV photons and emit glowing cyan-blue light!": "通寧水中的奎寧分子吸收了肉眼看不見的 365nm 紫外線能量後，會發出明亮的青藍色螢光！",
+            "ENDOTHERMIC COLD PACK": "瞬間冰敷袋吸熱降溫反應",
+            "Endothermic Lattice Dissolution": "晶格溶解吸熱反應",
+            "3/10 Rating: Absorbs heat safely (-14°C drop) to model instant cold packs; NH₄NO₃ is an oxidizer salt.": "3/10 低度注意：硝酸銨溶於水會吸收大量周圍熱量使水溫驟降（模擬市售瞬間冰敷袋）。",
+            "COPPER METAL DISPLACEMENT": "鐵取代硫酸銅析出紅銅反應",
+            "Single-Replacement Redox": "金屬活性單置換氧化還原反應",
+            "3/10 Rating: Classic electrochemistry displacement using steel wool or zinc in copper sulfate.": "3/10 低度注意：利用活性較大的鐵或鋅，將藍色硫酸銅溶液中的銅離子還原成紅棕色的金屬銅。",
+            "Reddish-brown metallic Copper coats the steel wool/iron as blue Cu²⁺ ions are reduced.": "活性較大的鐵將溶液中的銅離子還原，鋼絲絨表面逐漸附著一層紅棕色的金屬銅，藍色溶液也慢慢變淡。",
+            "NON-NEWTONIAN OOBLECK FLUID": "非牛頓流體（歐不裂）現象",
+            "Non-Newtonian Shear-Thickening Rheology": "非牛頓流體剪切增稠流變學",
+            "1/10 Rating: 100% edible kitchen cornstarch and water. Safe for hands-on science fair interaction!": "1/10 完全安全：100% 食用級玉米粉與水調製而成，非常適合在科展現場讓觀眾親手體驗！",
+            "Flows like a liquid when poured slowly, but locks into a solid under sudden impact!": "慢慢攪拌或傾倒時像液體一樣流動；但用力快速拍打時，澱粉顆粒會瞬間鎖死變成堅硬的固體！",
+            "CROSS-LINKED SLIME POLYMER": "史萊姆高分子交聯聚合反應",
+            "Supramolecular Polymer Cross-Linking": "超分子聚合物交聯作用",
+            "2/10 Rating: Classic PVA glue + Borax polymer demo. Non-toxic to handle; wash hands afterward.": "2/10 非常安全：經典的白膠加硼砂高分子實驗，觸摸安全，玩完後記得用肥皂洗手。",
+            "Borate ions cross-link long polyvinyl acetate chains into viscoelastic non-Newtonian slime!": "硼酸根離子像橋樑一樣把白膠中長條狀的聚醋酸乙烯酯分子串連起來，形成具有彈性的黏彈性凝膠！",
+            "CASEIN BIOPLASTIC COAGULATION": "牛奶酪蛋白生物塑膠凝固反應",
+            "Isoelectric Protein Precipitation": "蛋白質等電點沉澱作用",
+            "1/10 Rating: Uses milk and vinegar/lemon juice to precipitate biodegradable casein protein plastic.": "1/10 完全安全：利用牛奶加上白醋或檸檬汁，就能製作出可生物分解的天然酪蛋白塑膠！",
+            "Acid lowers pH to 4.6, causing milk casein proteins to clump into moldable bioplastic curds!": "加入酸性物質使牛奶 pH 值降至 4.6 左右，讓原本分散的酪蛋白分子彼此凝結成可塑形的白色固體塊！",
+            "DIY LAVA LAMP CONVECTION": "自製熔岩燈對流與密度分層",
+            "Hydrophobic Phase Separation": "疏水性分層與氣泡浮力對流",
+            "1/10 Rating: Non-toxic vegetable oil (0.92 g/cm³) floats atop denser polar water (1.00 g/cm³).": "1/10 完全安全：密度較小的植物油 (0.92 g/cm³) 浮在密度較大的水 (1.00 g/cm³) 上方，無毒且安全。",
+            "CO₂ bubbles lift colored water blobs through the oil layer before sinking back down!": "發泡錠產生的二氧化碳氣泡附著在有色水滴上，帶著水滴往上浮過油層；氣泡破裂後水滴又因密度較大沉回底部！",
+            "IMMISCIBLE OIL & WATER LAYERS": "油水分層（互不相溶現象）",
+            "Oil and water separate into two layers due to polarity and density differences.": "水是極性分子、油是非極性分子，兩者互不相溶；且油的密度比水小，因此會清楚分成上下兩層。",
+            "DRY ICE CRYOGENIC SUBLIMATION": "乾冰超低溫昇華產生濃霧",
+            "Endothermic Sublimation": "固態直接氣化吸熱昇華",
+            "4/10 Rating: Solid CO₂ is -78.5°C and causes cold burns if held bare-handed; never seal dry ice in a closed container.": "4/10 低度注意：乾冰溫度高達 -78.5°C，徒手觸摸會凍傷；且絕不可將乾冰密封在密閉容器中以免撐破爆炸。",
+            "Solid CO₂ sublimates directly into gas, condensing ambient moisture into dense cascading fog.": "固態二氧化碳不經過液態直接昇華成氣體，同時劇烈吸熱讓周圍空氣中的水氣凝結成向下流動的白色濃霧。",
+            "9V BATTERY ELECTROLYSIS ACTIVE": "9V 電池電解水溶液進行中",
+            "Electrolytic Decomposition": "電能驅動電解分解反應",
+            "4/10 Rating: 9V battery safely splits water into Hydrogen and Oxygen gas.": "4/10 低度注意：利用 9V 電池提供直流電，將水分子拆解成負極的氫氣與正極的氧氣。",
+            "5/10 Rating: Electrolyzing table salt water produces H₂ at cathode and irritating Cl₂ gas at anode.": "5/10 中度注意：電解食鹽水時，負極會產生氫氣，正極則會產生具刺激性的氯氣。",
+            "ACID-BASE NEUTRALIZATION": "酸鹼中和反應",
+            "Double-Replacement Neutralization": "酸鹼中和複分解反應",
+            "5–7/10 Rating: Strong acid + strong base neutralizes into salt water, releasing heat.": "5–7/10 中高度注意：強酸與強鹼中和會生成鹽與水並釋放大量中和熱，操作時請小心噴濺。",
+            "COMBUSTION SUPPRESSED (ARGON)": "惰性氬氣阻絕氧氣（燃燒被抑制）",
+            "2/10 Rating: Inert Argon gas displaces oxygen, preventing fire.": "2/10 非常安全：惰性氣體氬氣比重比空氣大，會排開氧氣使火苗無法燃燒。",
+            "Reagents are coexisting without spontaneous reaction. Try combining acids + bases, metals + acids, catalysts + peroxide, or applying Torch / Stir!": "目前容器內的物質沒有發生自發化學反應。試著加入「酸＋鹼」、「金屬＋酸」、「雙氧水＋催化劑」，或點擊下方的「點火 / 攪拌」按鈕！",
 
-const originalTextNodeMap = new WeakMap();
+            // 生物實驗室專用狀態與說明
+            "CATALASE ENZYME DENATURED!": "過氧化氫酶已高溫變性失活！",
+            "Thermal Protein Denaturation": "蛋白質高溫變性作用",
+            "2/10 Rating: High temperature (>55°C) permanently unfolded the enzyme’s 3D active site, halting O₂ evolution.": "2/10 非常安全：溫度超過 55°C 時，酵素的立體結構被高溫破壞而永久失去活性，因此不再分解雙氧水產生氧氣。",
+            "Enzymatic Catalysis (EC 1.11.1.6)": "酵素專一性催化分解反應",
+            "2/10 Rating: Demonstrates enzyme catalysis using household 3% peroxide. Wash hands after handling raw liver.": "2/10 非常安全：利用生馬鈴薯或雞肝中的過氧化氫酶分解雙氧水產生氧氣泡，操作完生食後請記得洗手。",
+            "GENOMIC DNA STRANDS EXTRACTED!": "成功萃取出白色草莓 DNA 絲狀物！",
+            "Cellular Lysis & Nucleic Acid Precipitation": "細胞膜溶解與核酸酒精沉澱法",
+            "2/10 Rating: Safe kitchen/classroom genetics extraction! Keep 70% rubbing alcohol away from open flames.": "2/10 非常安全：經典的廚房生物技術實驗！只需注意 70% 藥用酒精需遠離火源。",
+            "Dish soap breaks down phospholipid membranes, releasing octoploid genomic DNA that precipitates into visible white threads in cold alcohol!": "洗碗精能溶解細胞膜與核膜的脂質，釋放出八倍體草莓的 DNA；加入冰鎮酒精後，DNA 不溶於酒精便會析出白色的絲狀物！",
+            "PHOTOSYNTHESIS O₂ EVOLUTION": "光合作用釋放氧氣泡中",
+            "Light-Dependent Photosystem II": "光合作用光反應系統 II",
+            "1/10 Rating: Completely safe aquarium Elodea pondweed / spinach chloroplast experiment.": "1/10 完全安全：利用水族箱常見的水蘊草或菠菜葉綠體觀察光合作用，100% 安全。",
+            "CELLULAR RESPIRATION (DARK)": "黑暗中僅進行細胞呼吸作用",
+            "1/10 Rating: Standard classroom biological specimen at safe room temperature. Always wash hands after handling cultures.": "1/10 完全安全：常溫下的標準生物教學樣本，接觸培養物後請保持洗手習慣。",
+            "GFP GREEN FLUORESCENCE ACTIVE!": "綠色螢光蛋白 (GFP) 正在發光！",
+            "Genetic Transformation & Gene Expression": "基因轉殖與蛋白質表現",
+            "3/10 Rating: Non-pathogenic K-12 E. coli strain (BSL-1). Disinfect bench and Petri dishes with 10% bleach after fair display.": "3/10 低度注意：使用無致病性的教學用大腸桿菌株 (BSL-1)，展示結束後以稀釋漂白水消毒培養皿即可。",
+            "Under 365nm UV light, transformed E. coli express jellyfish Green Fluorescent Protein (GFP)!": "在 365nm 紫外線照射下，轉殖了水母基因的大腸桿菌會表現出綠色螢光蛋白 (GFP)，發出亮眼的螢光綠！",
+            "E. COLI pGLO CULTURE INCUBATING": "螢光大腸桿菌培養中",
+            "Switch lighting to 365nm UV Lamp or click Microscope View to inspect GFP-expressing bacterial colonies!": "試著將光照切換為「365nm 紫外線螢光激發燈」或點擊「顯微鏡視角」，就能看到發出綠光的菌落！",
+            "CHLOROPHYLL CRIMSON UV FLUORESCENCE!": "葉綠素在紫外線下發出深紅色螢光！",
+            "Light-Driven Proton Gradient": "光激發葉綠素螢光放射",
+            "Extracted chlorophyll re-emits absorbed UV photons as a deep crimson-red glow because electron transport is uncoupled!": "葉綠體被萃取出後電子傳遞鏈中斷，吸收的紫外線能量無法用來製造養分，便會以深紅色的螢光形式釋放出來！",
+            "MARINE BIOLUMINESCENCE GLOW!": "夜光藻受搖晃發出海洋藍光！",
+            "Mechanosensitive Bioluminescence": "機械刺激誘發生物冷光反應",
+            "1/10 Rating: Non-toxic marine dinoflagellates (Pyrocystis) emit cold blue light when swirled.": "1/10 完全安全：無毒的海洋雙鞭毛藻（夜光藻）在受到水流晃動刺激時，會啟動螢光素酶發出夢幻的藍光。",
+            "Mechanical shear stress triggers ion channels in dinoflagellates, activating luciferase to emit 475 nm ocean-blue light!": "搖晃瓶身產生的水流剪應力會打開夜光藻細胞膜上的離子通道，啟動體內的螢光素酶，發出波長 475 nm 的冷藍光！",
+            "YEAST HEAT-INACTIVATED (>60°C)": "酵母菌因高溫（>60°C）死亡停止發酵",
+            "ANAEROBIC YEAST FERMENTATION": "酵母菌無氧發酵產生二氧化碳",
+            "Glycolysis & Alcoholic Fermentation": "糖解作用與酒精發酵途徑",
+            "1/10 Rating: Baker’s yeast + kitchen sugar safely demonstrates eukaryotic cellular respiration and CO₂ production.": "1/10 完全安全：麵包酵母菌分解砂糖產生二氧化碳氣泡，能安全觀察真核生物的細胞呼吸作用。",
+            "Temperatures above 60°C kill yeast cells and stop fermentation.": "溫度超過 60°C 會破壞酵母菌細胞內的酵素與結構，使酵母菌死亡並停止產生氣泡。",
+            "BACTERIAL GROWTH INHIBITED": "抗生素成功抑制細菌生長",
+            "STARCH HYDROLYZED TO MALTOSE": "澱粉酶將澱粉分解成麥芽糖",
+            "ALBUMIN PROTEIN DIGESTED": "蛋白酶將蛋白質分解為胺基酸",
+            "LACTOSE CLEAVED TO GLUCOSE": "乳糖酶將乳糖分解成葡萄糖",
+            "Enzymatic Hydrolysis": "酵素水解消化反應",
+            "1/10 Rating: Safe macromolecule digestion model using classroom enzymes or fresh pineapple bromelain.": "1/10 完全安全：利用消化酵素或新鮮鳳梨汁中的鳳梨酵素分解大分子養分，安全無毒。",
+            "Hydrolase enzymes cleave complex food polymers into soluble monomers at body temperature (37°C).": "在接近人體體溫 (37°C) 的環境下，水解酵素能將大分子的澱粉、蛋白質或乳糖切斷成小分子養分。",
+            "Place specimens (such as Strawberries + Soap + Alcohol, Potato/Liver + Peroxide, Elodea Plant, or E. coli GFP) to run biology experiments!": "請從左側放入生物樣本（例如：草莓＋洗碗精＋酒精、馬鈴薯＋雙氧水、水蘊草或螢光大腸桿菌）來開始生物實驗！",
 
-function applyTranslationToDOM(root = document.body) {
-    if (currentLang !== 'zh') return;
-    const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, null, false);
-    let node;
-    while ((node = walker.nextNode())) {
-        const raw = node.nodeValue;
-        const trimmed = raw.trim();
-        if (!trimmed) continue;
+            // 物理實驗室專用狀態與說明
+            "QUANTUM MEISSNER LEVITATION!": "超導體量子麥斯納磁浮現象！",
+            "YBCO ABOVE CRITICAL TEMP (93 K)": "超導體溫度高於臨界溫度 (93 K)",
+            "Type-II Superconductivity & Flux Pinning": "第二類超導體與磁通釘扎效應",
+            "5/10 Rating: Liquid nitrogen (-196°C) requires cryo-gloves and goggles to prevent frostbite; strong N52 magnets can pinch fingers.": "5/10 中度注意：液態氮 (-196°C) 需配戴防凍手套與護目鏡避免凍傷；強力釹鐵硼磁鐵吸力極強，請小心夾手。",
+            "3/10 Rating: Add Liquid Nitrogen (-196°C) or click Cryo Bath tool to cool YBCO below its 93 K superconducting transition!": "3/10 低度注意：請加入液態氮 (-196°C) 或點擊「超低溫冷卻浴」器材，將超導體降溫至 93 K (-180°C) 以下！",
+            "Below 93 K (-180°C), YBCO expels magnetic field lines (Meissner Effect) and locks the Neodymium magnet in mid-air!": "當溫度降至 93 K (-180°C) 以下時，YBCO 陶瓷會進入電阻為零的超導態並排斥磁力線（麥斯納效應），將強力磁鐵穩定懸浮在半空中！",
+            "YBCO ceramic is at room temperature. Add Liquid Nitrogen Coolant (-196°C) to trigger Meissner quantum levitation!": "目前超導體處於室溫狀態，尚未產生超導性。請加入液態氮冷卻劑 (-196°C) 來啟動量子磁浮！",
+            "DIY IRON-CORE ELECTROMAGNET ACTIVE!": "自製鐵芯電磁鐵已通電啟動！",
+            "SOLENOID MAGNETIC FIELD ACTIVE": "螺線管線圈產生磁場中",
+            "Ampère’s Law Electromagnetism": "安培右手定則與電流磁效應",
+            "2/10 Rating: Low-voltage DC electromagnet (9V battery + insulated copper wire + iron nail). Disconnect battery when done so wire stays cool.": "2/10 非常安全：低電壓直流電磁鐵（9V 電池＋漆包線＋鐵釘），實驗結束後記得斷開電源以免導線發熱。",
+            "FARADAY ELECTROMAGNETIC INDUCTION!": "法拉第電磁感應發電！",
+            "Faraday-Lenz Law of Induction": "法拉第－冷次電磁感應定律",
+            "Moving the N52 magnet through the coil induces AC voltage, lighting the LED!": "讓強力磁鐵在銅線圈中來回移動改變磁通量，就會產生感應電流並點亮 LED 燈！",
+            "FERROFLUID ROSENSWEIG SPIKES!": "磁流體受磁場吸引形成尖刺陣列！",
+            "Ferrohydrodynamic Normal-Field Instability": "磁流體法向場不穩定性（羅森茨魏格尖峰）",
+            "3/10 Rating: Colloidal magnetite nanoparticles permanently stain clothes/skin; keep sealed in glass display.": "3/10 低度注意：磁流體內的奈米四氧化三鐵顆粒會永久染色衣物與皮膚，請保持在密封玻璃瓶中觀察。",
+            "Nanoscale Fe₃O₄ particles align along magnetic flux lines, forming dramatic 3D Rosensweig spikes!": "磁流體中懸浮的奈米級磁性顆粒沿著磁鐵的磁力線排列，與表面張力和重力達成平衡，形成立體的尖刺狀結構！",
+            "ELECTROSTATIC SODA CAN INDUCTION!": "氣球靜電感應吸引鋁罐滾動！",
+            "Electrostatics & Charge Induction": "摩擦起電與靜電感應原理",
+            "1/10 Rating: Everyday party balloon + wool cloth + empty aluminum soda can. High voltage (~9 kV) but micro-ampere current is 100% harmless!": "1/10 完全安全：使用派對氣球、羊毛布與空鋁罐，雖然靜電電壓高但電流極微弱，對人體 100% 安全無害！",
+            "Rubbing the balloon with wool transfers electrons (-15 nC). Bringing it near the neutral aluminum soda can polarizes free electrons and rolls the can!": "用羊毛布摩擦氣球會使氣球帶負電；靠近不帶電的金屬鋁罐時，會使鋁罐內的自由電子重新分布（靜電感應），進而吸引鋁罐滾動！",
+            "PRISM RAINBOW SPECTRUM DISPERSION!": "三稜鏡白光色散出彩虹光譜！",
+            "Wave Optics & Chromatic Dispersion": "波動光學與色散原理",
+            "1/10 Rating: Safe visible-light optics experiment.": "1/10 完全安全：使用一般可見光進行光學折射實驗，安全無害。",
+            "4–5/10 Rating: Never aim lasers at eyes or reflective mirrors toward spectators. White flashlight + prism is 1/10 safe!": "4–5/10 低度注意：切勿將雷射光直射眼睛或透過鏡子反射到觀眾席；改用白光手電筒搭配三稜鏡則為 1/10 完全安全！",
+            "Fermat Least-Time Path": "司乃耳折射定律與費馬最短時間原理",
+            "XENON GAS PLASMA DISCHARGE!": "氙氣放電管游離發光電漿！",
+            "HIGH-VOLTAGE RF CORONA DISCHARGE": "特斯拉線圈高頻高壓電暈放電",
+            "Resonant Transformer & Plasma Physics": "諧振變壓器與電漿物理學",
+            "6/10 Rating: Mini Tesla coils emit 45 kV RF arcs and trace ozone; keep away from pacemakers, phones, and flammable alcohol vapors.": "6/10 中高度危險：迷你特斯拉線圈會產生高壓電弧與微量臭氧，請遠離心律調節器、手機以及易燃的酒精蒸氣。",
+            "Resonant LC step-up transformer ionizes air/Xenon gas into glowing violet plasma streamers!": "LC 諧振升壓線圈產生的高頻高壓電場將氣體分子游離成電漿態，釋放出紫藍色的閃電狀電漿光束！",
+            "LEAD BRICK RADIATION ATTENUATION": "防輻射鉛磚成功阻擋游離輻射",
+            "IONIZING ALPHA EMISSION DETECTED": "蓋革計數器偵測到 α 粒子輻射",
+            "Nuclear Decay & Exponential Attenuation": "放射性核衰變與指數衰減屏蔽定律",
+            "3/10 Rating: Lead shielding attenuates ionizing radiation back to ambient background levels (~28 CPM).": "3/10 低度注意：高密度鉛磚有效吸收了游離輻射，使計數器讀數降回環境背景值（約 28 CPM）。",
+            "5/10 Rating: Sealed Americium-241 smoke-detector source emits alpha particles; never open capsule and wash hands after handling lead.": "5/10 中度注意：煙霧偵測器內的密封鋂-241 放射源會釋放 α 粒子，切勿拆開外殼，接觸鉛磚後請洗手。",
+            "Dense Lead (Z=82) absorbs ionizing radiation, dropping Geiger counts from 420 CPM to 28 CPM background!": "原子序高達 82 的高密度鉛磚能有效阻擋並吸收游離輻射，讓蓋革計數器的讀數從 420 CPM 大幅降至背景值 28 CPM！",
+            "Geiger-Müller probe detects 420 counts/min from the Americium-241 source. Add Lead Brick to test shielding!": "蓋革計數器偵測到來自鋂-241 放射源的游離輻射（每分鐘 420 次計數）。試著加入「防輻射鉛磚」來測試屏蔽效果！",
+            "INCLINED PLANE ENERGY CONSERVATION": "斜面滾動與力學能守恆實驗",
+            "Classical Mechanics & Rotational Kinematics": "古典力學與轉動運動學",
+            "1/10 Rating: Safe tabletop mechanics experiment demonstrating gravitational potential energy converting into translational + rotational kinetic energy.": "1/10 完全安全：安全的桌面力學實驗，展示重力位能如何轉換成移動動能與轉動動能。",
+            "LED LIT!": "LED 燈已成功點亮！",
+            "Combine items such as Battery + Copper Wire + Iron Nail, Balloon + Wool + Soda Can, Flint Prism + Laser, or YBCO Superconductor + Liquid Nitrogen!": "試著組合「9V 電池＋漆包銅線＋鐵釘」、「氣球＋羊毛衣＋空鋁罐」、「三稜鏡＋手電筒」或「超導體＋液態氮」來進行物理實驗！",
 
-        if (!originalTextNodeMap.has(node)) {
-            originalTextNodeMap.set(node, raw);
+            // 8. 全部 152 項實驗材料與器材名稱
+            "Distilled Water": "蒸餾水",
+            "Sodium Metal": "金屬鈉",
+            "Potassium Metal": "金屬鉀",
+            "Hydrochloric Acid": "鹽酸",
+            "Sulfuric Acid (Conc.)": "濃硫酸",
+            "Nitric Acid": "硝酸",
+            "Sodium Hydroxide": "氫氧化鈉",
+            "Copper(II) Sulfate": "硫酸銅",
+            "Zinc Granules": "鋅粒",
+            "Magnesium Ribbon": "鎂帶",
+            "Aluminum Powder": "鋁粉",
+            "Copper Turnings": "銅屑",
+            "Iron Filings": "鐵粉",
+            "Calcium Turnings": "金屬鈣粒",
+            "Potass. Permanganate": "過錳酸鉀",
+            "Lab Peroxide (30%)": "高濃度雙氧水 (30%)",
+            "Silver Nitrate": "硝酸銀",
+            "Potassium Iodide": "碘化鉀",
+            "Lead(II) Nitrate": "硝酸鉛",
+            "Iron(III) Chloride": "氯化鐵",
+            "Potass. Thiocyanate": "硫氰酸鉀",
+            "Barium Chloride": "氯化鋇",
+            "Calcium Carbide": "電石（碳化鈣）",
+            "Ammonium Nitrate": "硝酸銨",
+            "Iodine Crystals": "碘晶體",
+            "Sodium Thiosulfate": "硫代硫酸鈉（海波）",
+            "Phenolphthalein": "酚酞指示劑",
+            "Bromothymol Blue": "溴瑞香草酚藍 (BTB)",
+            "Luminol Solution": "魯米諾發光液",
+            "Liquid Nitrogen": "液態氮 (-196°C)",
+            "Baking Soda": "小蘇打粉（碳酸氫鈉）",
+            "White Vinegar": "白醋（5% 醋酸）",
+            "Household Peroxide": "家用雙氧水 (3%)",
+            "Dish Soap": "洗碗精",
+            "Cola / Soda": "可樂 / 碳酸汽水",
+            "Mentos Mint": "薄荷曼陀珠",
+            "Table Salt": "食鹽（氯化鈉）",
+            "Household Bleach": "家用漂白水",
+            "Ammonia Cleaner": "氨水清潔劑",
+            "Lemon Juice": "新鮮檸檬汁",
+            "Steel Wool Pad": "鋼絲絨刷",
+            "Rubbing Alcohol": "藥用酒精 (70%)",
+            "Vegetable Oil": "食用植物油",
+            "Alka-Seltzer Tab": "發泡胃藥錠",
+            "Dry Ice Pellet": "乾冰塊（固態二氧化碳）",
+            "Table Sugar": "白砂糖（蔗糖）",
+            "Cornstarch Powder": "玉米澱粉",
+            "Whole Milk": "全脂鮮奶",
+            "Active Dry Yeast": "活性乾酵母粉",
+            "Crushed Eggshell": "碎蛋殼（碳酸鈣）",
+            "Red Cabbage Juice": "紫高麗菜汁指示劑",
+            "Drain Cleaner (Lye)": "水管疏通劑（片鹼）",
+            "Nail Polish Remover": "去光水（丙酮）",
+            "Styrofoam Cup": "保麗龍杯",
+            "School PVA Glue": "白膠（聚醋酸乙烯酯）",
+            "Borax Laundry Booster": "硼砂粉",
+            "Aluminum Foil": "廚房鋁箔紙",
+            "Tarnished Penny": "氧化生鏽的銅幣",
+            "Black Coffee": "黑咖啡",
+            "Golden Honey": "蜂蜜",
+            "All-Purpose Flour": "中筋麵粉",
+            "Tonic Water": "通寧水（含奎寧）",
+            "Bunsen / Kitchen Torch": "本生燈 / 噴火槍",
+            "Magnetic Stirrer / Spoon": "電磁攪拌器 / 攪拌棒",
+            "9V Battery Electrodes": "9V 電池電解電極",
+            "UV Blacklight Flashlight": "紫外線驗鈔燈手電筒",
+            "Universal pH Test Strip": "廣用酸鹼試紙",
+            "Ice Bath / Freezer Pack": "冰水浴 / 保冷冰袋",
+            "Dropper / Kitchen Spoon": "滴管 / 量匙",
+            "Mortar & Pestle / Smash": "研缽與研杵（磨碎器）",
+            "Platinum / MnO₂ Catalyst": "鉑 / 二氧化錳催化劑",
+            "Digital Probe Thermometer": "數位探針溫度計",
+            "E. coli (pGLO-GFP Strain)": "綠色螢光大腸桿菌",
+            "Bioluminescent Algae": "夜光藻（生物發光藻）",
+            "Purified Catalase Extract": "純化過氧化氫酶",
+            "Salivary Amylase": "唾液澱粉酶",
+            "Gastric Pepsin Protease": "胃蛋白酶",
+            "Pancreatic Lipase": "胰脂肪酶",
+            "Lactase Enzyme": "乳糖酶",
+            "Penicillin Antibiotic": "盤尼西林抗生素",
+            "Ampicillin Discs": "安比西林抗生素紙錠",
+            "LB Nutrient Broth": "LB 微生物營養液",
+            "Nutrient Agar Plate": "營養瓊脂培養皿",
+            "Dialysis Tubing Membrane": "半透膜透析管",
+            "Methylene Blue Stain": "亞甲藍染色劑",
+            "Spinach Chloroplast Ext.": "菠菜葉綠體萃取液",
+            "Baker's Yeast Culture": "麵包酵母菌培養液",
+            "Raw Potato Cubes": "生馬鈴薯塊",
+            "Crushed Strawberries": "壓碎的草莓果泥",
+            "Elodea Aquarium Plant": "水蘊草（水族水草）",
+            "Raw Chicken Liver": "生雞肝組織",
+            "Whole Dairy Milk": "全脂鮮乳",
+            "Kitchen Table Sugar": "家用砂糖",
+            "Cornstarch Paste": "玉米澱粉糊",
+            "Raw Egg White": "生蛋白",
+            "Fresh Pineapple Juice": "新鮮鳳梨汁（含酵素）",
+            "Fresh Apple Slices": "新鮮蘋果切片",
+            "Onion Epidermis Peel": "洋蔥表皮細胞膜",
+            "Plain Live Yogurt": "原味無糖優格（乳酸菌）",
+            "3% Peroxide (Drugstore)": "3% 藥局雙氧水",
+            "Chilled Rubbing Alcohol": "冰鎮藥用酒精",
+            "Kitchen Dish Soap": "廚房洗碗精",
+            "Compound Microscope": "複式光學顯微鏡",
+            "37°C Warm Incubator": "37°C 恆溫培養箱",
+            "Full-Spectrum Grow LED": "全光譜植物生長燈",
+            "365nm UV Fluorescence": "365nm 紫外線螢光燈",
+            "Boiling Water Bath (85°C)": "85°C 熱水浴加熱器",
+            "Kitchen Blender / Muddler": "果汁機 / 搗碎棒",
+            "Coffee Filter Funnel": "咖啡濾紙漏斗",
+            "Micropipette / Dropper": "微量吸管 / 滴管",
+            "Ice Bath Chiller (2°C)": "2°C 冰浴冷卻槽",
+            "Orbital Shaker / Stirrer": "軌道震盪器 / 攪拌器",
+            "Neodymium N52 Magnet": "N52 強力釹鐵硼磁鐵",
+            "YBCO Superconductor": "釔鋇銅氧高溫超導體",
+            "Liquid Nitrogen Coolant": "液態氮冷卻劑",
+            "Magnetic Ferrofluid": "磁性流體（磁流體）",
+            "Solenoid Copper Coil": "螺線管銅線圈",
+            "Flint Glass Prism": "火石玻璃三稜鏡",
+            "532nm Green Diode Laser": "532nm 綠光雷射筆",
+            "405nm Violet Laser": "405nm 紫光雷射筆",
+            "Mini Solid-State Tesla Coil": "迷你固態特斯拉線圈",
+            "Low-Pressure Xenon Tube": "低壓氙氣放電管",
+            "Piezoelectric Quartz": "壓電石英晶體",
+            "Peltier Thermoelectric Tile": "致冷晶片（熱電效應片）",
+            "Americium-241 Source": "鋂-241 放射源（煙霧偵測器）",
+            "Lead Radiation Brick": "防輻射鉛磚",
+            "9V Alkaline Battery": "9V 鹼性電池",
+            "Insulated Copper Wire": "漆包絕緣銅線",
+            "Steel / Iron Nail Core": "鐵釘導磁鐵芯",
+            "Glass of Tap Water": "一杯自來水",
+            "Handheld Magnifying Glass": "手持放大鏡（凸透鏡）",
+            "Pocket Plane Mirror": "隨身平面鏡",
+            "Rubber Party Balloon": "橡膠派對氣球",
+            "Wool Sweater Cloth": "羊毛衣布料",
+            "Empty Aluminum Soda Can": "空鋁製汽水罐",
+            "Wooden Ruler / Ramp": "木尺 / 傾斜軌道",
+            "Steel Marble / Toy Car": "鋼珠 / 玩具小車",
+            "Thick Rubber Band": "粗橡皮筋",
+            "Kitchen Saltwater": "食鹽水溶液",
+            "Small 3V LED Diode": "3V 小型 LED 發光二極體",
+            "Cardboard Paper Tube": "紙板圓筒",
+            "LED Pocket Flashlight": "LED 隨身手電筒",
+            "Digital Multimeter": "數位三用電表",
+            "Optical Protractor": "光學量角器",
+            "Stopwatch & Photogate": "碼錶與光電閘計時器",
+            "Geiger-Müller Counter": "蓋革輻射計數器",
+            "Hand / Rotary Vacuum Pump": "手動 / 旋轉真空抽氣泵",
+            "Oscillate / Rub / Launch": "來回移動 / 摩擦 / 發射",
+            "Magnetic Field Compass": "磁場羅盤（指北針）",
+            "Variable DC Power Supply": "可調式直流電源供應器",
+            "Cryo / Ice Bath (-196°C)": "超低溫冷卻浴 (-196°C)",
+            "Precision Gyroscope": "精密陀螺儀",
+
+            // 9. 全部 152 項實驗材料與器材的詳細簡介 (Description of material)
+            "Deionized polar lab solvent": "去離子極性實驗室溶劑",
+            "Reactive alkali metal in mineral oil": "保存在礦物油中的高活性鹼金屬",
+            "Violent lilac-flame alkali metal": "遇水劇烈反應並產生淡紫色火焰的鹼金屬",
+            "Strong monoprotic mineral acid": "強單質子無機酸",
+            "Powerful dehydrating diprotic acid": "具強烈脫水性的二質子強酸",
+            "Oxidizing acid; dissolves copper": "強氧化性酸，可溶解銅金屬",
+            "Strong caustic alkali base": "強腐蝕性鹼金屬氫氧化物",
+            "Blue transition metal salt": "藍色過渡金屬硫酸鹽",
+            "Amphoteric transition metal": "可與酸和強鹼反應的兩性金屬",
+            "Burns with blinding UV white flame": "燃燒時發出刺眼白光與紫外線",
+            "High-energy reducing metal": "高能量還原性金屬粉末",
+            "Reddish-orange coinage metal": "紅橙色導電金屬屑",
+            "Pure ferromagnetic iron filings": "純鐵磁性細鐵粉",
+            "Alkaline earth metal; reacts w/ H₂O": "鹼土金屬，遇水會產生氫氣",
+            "Deep purple strong oxidizer": "深紫色強氧化劑晶體",
+            "High-concentration lab oxidizer": "高濃度實驗室級強氧化劑",
+            "Forms AgCl precipitate; stains skin": "與氯離子產生白色沉澱，會使皮膚變黑",
+            "Catalyst & iodide ion source": "雙氧水分解催化劑與碘離子來源",
+            "Heavy metal salt; Golden Rain": "重金屬鹽類，可製作黃金雨結晶實驗",
+            "Amber Lewis acid; blood-red w/ SCN⁻": "琥珀色溶液，遇硫氰酸根會變血紅色",
+            "Reagent for Fe³⁺ blood-red complex": "檢測三價鐵離子的血紅色錯合物試劑",
+            "Forms insoluble white BaSO₄": "與硫酸根反應產生不溶性白色沉澱",
+            "Generates flammable acetylene gas": "遇水會產生易燃的乙炔氣體",
+            "Strong endothermic cooling salt": "溶於水會大量吸熱降溫的鹽類",
+            "Sublimes into violet halogen vapor": "加熱會直接昇華成紫色碘蒸氣",
+            "Iodine clock / sulfur colloid reagent": "用於碘鐘實驗與硫代硫酸鈉反應",
+            "Turns bright magenta at pH > 8.2": "酸鹼值大於 8.2（鹼性）時變成亮桃紅色",
+            "Yellow (acid), Green (7), Blue (base)": "酸性呈黃色、中性呈綠色、鹼性呈藍色",
+            "Chemiluminescent blue glow w/ oxidizer": "遇氧化劑與催化劑會發出鑑識冷藍光",
+            "Cryogenic boiling fluid (-196°C)": "超低溫沸騰冷卻液 (-196°C)",
+            "Everyday sodium bicarbonate powder": "廚房常見的弱鹼性碳酸氫鈉粉末",
+            "5% kitchen acetic acid": "廚房常見的 5% 弱酸性醋酸溶液",
+            "Drugstore antiseptic peroxide": "藥局販售的 3% 傷口消毒雙氧水",
+            "Traps gas bubbles into thick foam": "界面活性劑，可將氣體包覆成濃密泡沫",
+            "Carbonated soft drink": "含有大量溶存二氧化碳的碳酸飲料",
+            "Micro-pitted candy CO₂ nucleator": "表面佈滿微小孔洞，能快速釋放可樂氣泡",
+            "Kitchen ionic crystal": "廚房常見的氯化鈉離子晶體",
+            "Laundry sodium hypochlorite": "含次氯酸鈉的衣物漂白殺菌劑",
+            "Household window cleaner": "含有氨水的玻璃清潔劑",
+            "Fresh citrus citric acid": "富含天然檸檬酸的柑橘果汁",
+            "Hardware scrubbing iron mesh": "五金行常見的細鐵絲清潔球",
+            "70% Isopropyl first-aid alcohol": "70% 異丙醇消毒酒精（易燃）",
+            "Cooking oil (immiscible w/ water)": "食用油脂（密度比水小且不溶於水）",
+            "Effervescent antacid tablet": "遇水會迅速冒出二氧化碳氣泡的發泡錠",
+            "Party/grocery solid CO₂ (-78.5°C)": "固態二氧化碳 (-78.5°C)，直接昇華產生白煙",
+            "Kitchen sucrose crystals": "廚房常見的蔗糖結晶",
+            "Makes Oobleck fluid w/ water": "加水混合可製成遇強則強的非牛頓流體",
+            "Dairy milk; forms casein plastic": "鮮乳，加酸可凝結成天然酪蛋白塑膠",
+            "Baking yeast for peroxide foam": "烘焙用酵母菌，內含酵素可分解雙氧水",
+            "Kitchen calcium carbonate": "主要成分為碳酸鈣的蛋殼碎片",
+            "DIY rainbow kitchen pH indicator": "天然花青素，隨酸鹼度呈現彩虹般多色變化",
+            "Hardware caustic lye pellets": "五金行強鹼性氫氧化鈉片鹼顆粒",
+            "Cosmetic acetone solvent": "含丙酮的有機溶劑（易燃）",
+            "Disposable polystyrene foam cup": "聚苯乙烯發泡塑膠杯，可溶於丙酮",
+            "White classroom craft glue": "聚醋酸乙烯酯乳膠，可製作史萊姆",
+            "Laundry mineral cross-linker": "能將白膠分子串連交聯成史萊姆的礦物鹽",
+            "Kitchen aluminum wrap": "廚房用金屬鋁箔紙",
+            "Oxidized copper coin": "表面覆蓋氧化銅的舊硬幣",
+            "Brewed acidic beverage": "沖泡的微酸性咖啡飲品",
+            "High-viscosity kitchen syrup": "高黏稠度的天然糖漿",
+            "Baking wheat starch powder": "烘焙用小麥澱粉（粉塵懸浮時易燃）",
+            "Grocery soda w/ UV-glowing quinine": "含有奎寧的氣泡水，照紫外線會發藍光",
+            "Ignites flammable vapors & metals": "點燃易燃蒸氣、酒精與金屬帶",
+            "Mixes layers & speeds kinetics": "攪拌混合溶液並加快反應速率",
+            "Splits electrolytes via 9V battery": "利用 9V 電池直流電電解水溶液",
+            "Reveals fluorescence & photolysis": "激發螢光物質發光並觀察光化學反應",
+            "Colorimetric acidity paper strip": "依顏色變化快速檢測溶液酸鹼值",
+            "Chills reaction vessel to 0°C": "將反應容器冷卻降至 0°C",
+            "Adds precision 10 mL water drops": "每次精準滴加 10 mL 蒸餾水",
+            "Crushes solids for faster rates": "將固體磨碎以增加表面積、加快反應",
+            "Lowers activation energy (Ea)": "降低反應活化能，大幅加速化學反應",
+            "Calibrates internal thermal sensor": "精準測量容器內部溫度變化",
+            "Fluoresces neon green under UV light": "在紫外線照射下會發出亮綠色螢光",
+            "Emits blue light when agitated": "受到搖晃刺激時會發出海洋冷藍光",
+            "High-activity lab peroxide enzyme": "高活性的純化過氧化氫分解酵素",
+            "Hydrolyzes starch into maltose": "將澱粉大分子水解成麥芽糖",
+            "Digests proteins at acidic pH ~2.0": "在強酸胃液環境 (pH ~2.0) 分解蛋白質",
+            "Breaks lipids into fatty acids": "將油脂分解成脂肪酸與甘油",
+            "Cleaves milk lactose into glucose": "將牛奶中的乳糖分解成葡萄糖與半乳糖",
+            "Inhibits bacterial cell wall synthesis": "抑制細菌細胞壁合成的抗生素",
+            "Creates antibiotic inhibition zone": "在培養皿上形成抑菌圈的抗生素紙錠",
+            "Sterile growth medium for microbes": "供細菌生長繁殖的無菌液態培養基",
+            "Solidified Petri dish culture gel": "培養微生物菌落的固態洋脂培養皿",
+            "Models cellular osmosis & diffusion": "模擬細胞膜滲透與擴散作用的半透膜",
+            "Stains cell nuclei & tracks respiration": "可將細胞核染色並指示細胞呼吸活性",
+            "Glows crimson red under UV light!": "在紫外線照射下會發出深紅色螢光！",
+            "Living fungi for fermentation & catalase": "可進行無氧發酵並含有過氧化氫酶的活酵母",
+            "Grocery potato rich in catalase enzyme": "富含過氧化氫酶的新鮮生馬鈴薯塊",
+            "Octoploid fruit for kitchen DNA extraction": "八倍體細胞水果，非常適合萃取大量 DNA",
+            "Pet-store pondweed producing O₂": "水族常見水草，照光行光合作用會冒氧氣泡",
+            "Butcher tissue packed with catalase": "富含高濃度過氧化氫酶的動物肝臟組織",
+            "Substrate for lactase & yogurt cultures": "供乳糖酶分解與優格乳酸菌發酵的鮮乳",
+            "Energy fuel for yeast fermentation": "提供酵母菌進行發酵作用的能量來源",
+            "Digested into glucose by amylase": "可被唾液澱粉酶分解成糖類的澱粉糊",
+            "Protein digested by pepsin/pineapple": "富含蛋白質，可被胃蛋白酶或鳳梨酵素分解",
+            "Contains natural bromelain protease": "含有天然鳳梨蛋白酶，可分解蛋白質",
+            "Demonstrates enzymatic browning": "展示多酚氧化酶接觸空氣後的褐變現象",
+            "Classic cell wall & plasmolysis slide": "觀察植物細胞壁與質壁分離的經典玻片材料",
+            "Probiotic lactic-acid bacteria": "含有活體乳酸菌的發酵乳製品",
+            "Substrate for potato/liver catalase": "供馬鈴薯或雞肝酵素分解產生氧氣的受質",
+            "Precipitates visible white DNA strands": "讓溶解的 DNA 析出成肉眼可見的白色絲狀物",
+            "Dissolves cell & nuclear membranes": "破壞細胞膜與核膜的雙層磷脂質結構",
+            "Toggles cellular magnification view": "切換至 400 倍顯微鏡細胞微觀視角",
+            "Sets optimal human/bacterial 37°C": "將環境設定為最適合人體酵素與細菌的 37°C",
+            "Drives plant/algae photosynthesis": "提供植物與藻類行光合作用的強光源",
+            "Excites GFP & chlorophyll fluorescence": "激發綠色螢光蛋白與葉綠素發出螢光",
+            "Tests thermal enzyme denaturation": "加熱至 85°C 測試高溫使酵素變性失活",
+            "Breaks plant cell walls mechanically": "以機械力打破堅硬的植物細胞壁",
+            "Separates pulp from DNA filtrate": "過濾果肉殘渣，取得含有 DNA 的澄清濾液",
+            "Transfers sterile nutrient medium": "精準吸取並添加無菌營養培養液",
+            "Slows metabolism & chills DNA alcohol": "低溫減緩細胞代謝並冷卻萃取用酒精",
+            "Triggers bioluminescence & oxygenates": "搖晃培養瓶以觸發夜光藻發光並增加溶氧",
+            "High-flux rare-earth permanent magnet": "磁場極強的稀土元素永久磁鐵",
+            "Meissner quantum levitation < -180°C": "低於 -180°C 時展現麥斯納量子磁浮的高溫超導體",
+            "Cools superconductors below Tc": "將超導體冷卻至臨界溫度以下的超低溫冷卻劑",
+            "Forms Rosensweig spikes in B-fields": "在磁場中會沿磁力線形成立體尖刺的磁性液體",
+            "Precision induction coil (12.5 turns/g)": "可產生電磁感應或電磁場的精密銅線圈",
+            "High-dispersion optical glass prism": "能將白光色散成七彩光譜的高折射玻璃三稜鏡",
+            "Coherent monochromatic green beam": "單色性極佳的 532nm 綠光雷射光束",
+            "Short-wavelength high-refraction laser": "波長較短、折射角較大的 405nm 紫光雷射",
+            "High-voltage RF plasma & wireless arc": "可產生高頻高壓電弧與無線電漿的特斯拉線圈",
+            "Ionizes into glowing violet plasma": "在高壓電場下會游離發出紫光的低壓氙氣管",
+            "Generates kV pulse under pressure": "受到擠壓時會產生高壓電脈衝的壓電晶體",
+            "Converts heat difference into DC volts": "利用溫差發電（席貝克效應）產生直流電壓",
+            "Sealed alpha emitter for cloud chamber": "煙霧偵測器內的密封 α 粒子微量放射源",
+            "High-density ionizing radiation shield": "能有效吸收並阻擋游離輻射的高密度鉛磚",
+            "Everyday 9V cell (45g per battery)": "日常實驗常用的 9V 直流鹼性電池",
+            "Hardware wire for DIY electromagnets": "繞製自製電磁鐵線圈的絕緣漆包銅線",
+            "Ferromagnetic core boosts electromagnet": "鐵磁性鐵芯，可大幅增強電磁鐵的磁場強度",
+            "Bends light beams via Snell’s Law": "利用水的折射率使光線發生折射偏折",
+            "Convex lens converges parallel rays": "能將平行光線匯聚於焦點的凸透鏡",
+            "Demonstrates Law of Reflection": "展示入射角等於反射角的光學平面鏡",
+            "Gains negative static charge via friction": "與羊毛摩擦後會獲得負電荷的橡膠氣球",
+            "Donates electrons in triboelectric series": "摩擦起電序列中容易失去電子使氣球帶電的羊毛布",
+            "Rolls toward charged balloon via induction": "受靜電感應影響會被帶電氣球吸引滾動的空鋁罐",
+            "Converts mgh potential to ½mv² kinetic": "將重力位能轉換為物體滾動動能的傾斜軌道",
+            "Rolling mass for ramp kinematics": "用於測量斜面加速度與動能的滾動小球",
+            "Hooke’s Law elastic potential ½kx²": "展示虎克定律與彈性位能轉換的粗橡皮筋",
+            "Ionic liquid conductor for circuits": "含有自由移動離子、可導電的食鹽水溶液",
+            "Lights up when circuit voltage ≥ 2.1V": "當迴路電壓達到 2.1V 以上時就會發光的二極體",
+            "Non-conductive guide tube control": "不導電的紙板圓筒（用於對照實驗）",
+            "Broadband white light source for prism": "包含紅橙黃綠藍靛紫各色波長的白光手電筒",
+            "Measures voltage, current & resistance": "測量電路電壓、電流與電阻的數位電表",
+            "Displays Snell’s Law incident/refraction angles": "測量光線入射角與折射角的角度刻度盤",
+            "Logs velocity & kinetic energy (½mv²)": "精準記錄物體通過的速度與動能",
+            "Measures ionizing radiation counts/min": "偵測每分鐘游離輻射計數 (CPM) 的儀器",
+            "Removes air drag & lowers boiling point": "抽出空氣以消除空氣阻力並降低液體沸點",
+            "Moves magnet, rubs balloon, or rolls mass": "來回移動磁鐵、摩擦氣球或釋放斜坡小球",
+            "Visualizes magnetic dipole field lines": "顯示磁場方向與磁力線分布的指北針",
+            "Boosts circuit voltage to 18V DC": "提供最高 18V 直流電壓的可調式電源供應器",
+            "Drops temperature to -196°C": "瞬間將實驗裝置降至 -196°C 超低溫",
+            "Demonstrates angular momentum stability": "展示角動量守恆與進動穩定性的精密陀螺儀"
+        };
+
+        // 動態文字與科學原理解析的完整句型翻譯（處理含有動態數字、名稱、方程式的句子）
+        function translateDynamicString(str) {
+            let s = str;
+
+            // 1. 分頁標籤與計數器
+            s = s.replace(/^Advanced \((\d+)\)$/, '進階材料 ($1)');
+            s = s.replace(/^Daily Items \((\d+)\)$/, '生活用品 ($1)');
+            s = s.replace(/^Equipment \((\d+)\)$/, '實驗器材 ($1)');
+            s = s.replace(/^(\d+) Items?$/, '已加入 $1 項');
+            s = s.replace(/^VOL:\s*(.+)$/, '體積：$1');
+            s = s.replace(/^SAMPLE:\s*(.+)$/, '樣本：$1');
+            s = s.replace(/^ANGLE\/PARAM:\s*(.+)$/, '角度/參數：$1');
+            s = s.replace(/^STATUS:\s*IDLE$/, '狀態：待機中');
+            s = s.replace(/^STATUS:\s*ACTIVE$/, '狀態：進行中');
+            s = s.replace(/^STATUS:\s*ALERT$/, '狀態：高度警戒');
+            s = s.replace(/^PHASE:\s*IDLE$/, '階段：待機中');
+            s = s.replace(/^No matching items found in (.+)\.$/, '在「$1」中找不到符合的項目。');
+
+            // 2. 危險度標籤與分數說明
+            s = s.replace(/^(\d+)\/10 • COMPLETELY SAFE(.*)$/, '$1/10 • 完全安全$2');
+            s = s.replace(/^(\d+)\/10 • VERY LOW CAUTION(.*)$/, '$1/10 • 非常安全（微幅注意）$2');
+            s = s.replace(/^(\d+)\/10 • LOW-MODERATE(.*)$/, '$1/10 • 低至中度注意$2');
+            s = s.replace(/^(\d+)\/10 • MODERATE ACID CAUTION$/, '$1/10 • 中度酸性腐蝕注意');
+            s = s.replace(/^(\d+)\/10 • CORROSIVE ACID & FLAMMABLE H₂$/, '$1/10 • 腐蝕性強酸與易燃氫氣');
+            s = s.replace(/^(\d+)\/10 • CORROSIVE REAGENTS & HEAT$/, '$1/10 • 腐蝕性試劑與中和熱');
+            s = s.replace(/^(\d+)\/10 • HIGH FIRE & BURN HAZARD$/, '$1/10 • 高度火災與灼傷危險');
+            s = s.replace(/^(\d+)\/10 • EXPLOSIVE & CAUSTIC HAZARD$/, '$1/10 • 劇烈爆炸與強鹼腐蝕危險');
+            s = s.replace(/^(\d+)\/10 • CHLORINE GAS AT ANODE$/, '$1/10 • 正極產生刺激性氯氣');
+            s = s.replace(/^(\d+)\/10 • CLASS 3B 405nm LASER EYE CAUTION$/, '$1/10 • 3B 級紫光雷射傷眼注意');
+            s = s.replace(/^(\d+)\/10 • CRYOGENIC LIQUID NITROGEN \(-196°C\)$/, '$1/10 • 超低溫液態氮凍傷注意 (-196°C)');
+            s = s.replace(/^(\d+)\/10 • SEALED IONIZING SOURCE CAUTION$/, '$1/10 • 密封游離輻射源注意');
+            s = s.replace(/^(\d+)\/10 • 532nm LASER REFLECTION CAUTION$/, '$1/10 • 532nm 綠光雷射反射注意');
+            s = s.replace(/^(\d+)\/10 • LOW-MODERATE STAINING & MAGNET$/, '$1/10 • 染色與強力磁鐵注意');
+            s = s.replace(/^(\d+)\/10 • SHIELDED BY LEAD BRICK$/, '$1/10 • 已由防輻射鉛磚屏蔽');
+            s = s.replace(/^(\d+)\/10 • STRONG N52 MAGNET PINCH CAUTION$/, '$1/10 • N52 強力磁鐵夾傷注意');
+            s = s.replace(/^(\d+)\/10 • BSL-1 CLASSROOM MICROBIOLOGY$/, '$1/10 • 第一級生物安全教室菌株');
+
+            // 3. 化學方程式與物理定律中的英文詞彙翻譯
+            s = s.replace(/\+ Heat\b/g, '+ 熱能 (Heat)');
+            s = s.replace(/\[Catalyst \+ Soap\]/g, '[催化劑 + 洗碗精]');
+            s = s.replace(/\[Catalyst\]/g, '[催化劑]');
+            s = s.replace(/\[Spark\]/g, '[點火火花]');
+            s = s.replace(/\[Mentos Pores\]/g, '[曼陀珠微孔成核]');
+            s = s.replace(/\[Shear Stress τ\]/g, '[剪切應力 τ]');
+            s = s.replace(/\(Foam\)/g, '（大量泡沫）');
+            s = s.replace(/\(Electrolysis\)/g, '（電解反應）');
+            s = s.replace(/\(Explosive\)/g, '（易燃易爆）');
+            s = s.replace(/\(Hydrogen\)/g, '（氫氣）');
+            s = s.replace(/\(Carbon Dioxide\)/g, '（二氧化碳）');
+            s = s.replace(/\(Nucleation Geyser\)/g, '（成核噴泉氣體）');
+            s = s.replace(/\(Dark Resp\.\)/g, '（黑暗呼吸作用）');
+            s = s.replace(/\(Toxic Brown\)/g, '（有毒紅棕色氣體）');
+            s = s.replace(/\(Toxic\)/g, '（劇毒氣體）');
+            s = s.replace(/\(Oxygen Foam\)/g, '（氧氣泡沫）');
+            s = s.replace(/\(Enzymatic Oxygen\)/g, '（酵素分解氧氣）');
+            s = s.replace(/\(Photosynthetic\)/g, '（光合作用氧氣）');
+            s = s.replace(/\(Acetylene\)/g, '（乙炔氣體）');
+            s = s.replace(/Steam\b/g, '水蒸氣');
+            s = s.replace(/Dense Fog\b/g, '白色濃霧');
+            s = s.replace(/Lava Bubbles\b/g, '對流氣泡');
+            s = s.replace(/\(Polar, ρ=1\.00\)/g, '（極性分子, 密度 1.00）');
+            s = s.replace(/Lipid Oil \(Non-Polar, ρ=0\.92\)/g, '植物油（非極性, 密度 0.92）');
+            s = s.replace(/Starch Granules/g, '澱粉顆粒');
+            s = s.replace(/Dilatant Suspension/g, '剪切增稠非牛頓流體');
+            s = s.replace(/PVA Chains/g, '白膠高分子長鏈');
+            s = s.replace(/Hydrogen-Bonded Cross-Linked Gel/g, '氫鍵交聯彈性凝膠（史萊姆）');
+            s = s.replace(/Casein Micelles/g, '牛奶酪蛋白微膠粒');
+            s = s.replace(/Casein Polymer Curds/g, '酪蛋白生物塑膠凝塊');
+            s = s.replace(/\[Chlorophyll \+ Photons\]/g, '[葉綠素 + 光子能量]');
+            s = s.replace(/\[Soap Lysis \+ Chilled Alcohol\]/g, '[洗碗精溶膜 + 冰鎮酒精]');
+            s = s.replace(/Cell Wall \+ Lipid Membrane/g, '細胞壁 + 細胞膜脂質');
+            s = s.replace(/Spoolable DNA/g, '可捲起之白色 DNA 絲');
+            s = s.replace(/Polypeptide \/ Disaccharide/g, '多肽鏈蛋白質 / 雙醣');
+            s = s.replace(/\[Hydrolase\]/g, '[水解酵素]');
+            s = s.replace(/Monomers/g, '小分子單體（胺基酸/單醣）');
+            s = s.replace(/\[α-Amylase\]/g, '[唾液澱粉酶]');
+            s = s.replace(/Maltose \+ Glucose/g, '麥芽糖 + 葡萄糖');
+            s = s.replace(/\[Luciferase \+ Shear Stress\]/g, '[螢光素酶 + 水流剪應力]');
+            s = s.replace(/Oxyluciferin/g, '氧化螢光素');
+            s = s.replace(/Luciferin/g, '螢光素');
+            s = s.replace(/GFP Protein/g, '綠色螢光蛋白 (GFP)');
+            s = s.replace(/Green Light/g, '綠色螢光');
+            s = s.replace(/Cyan\b/g, '青藍色螢光');
+            s = s.replace(/\(3D Native\) —\[Heat (\d+)°C > 55°C\]→ Unfolded Protein \(Inactive\)/g, '（天然立體結構）—[高溫 $1°C > 55°C]→ 蛋白質結構展開（永久失活）');
+            s = s.replace(/\(Triboelectric Electron Transfer\)/g, '（摩擦起電電子轉移庫侖力）');
+            s = s.replace(/vs\.\s*Surface Tension γ \+ Gravity ρg/g, '對抗 表面張力 γ ＋ 重力 ρg');
+            s = s.replace(/turns\)/g, '匝線圈)');
+            s = s.replace(/Dielectric Breakdown/g, '空氣介電擊穿放電');
+            s = s.replace(/Non-Superconducting Ceramic/g, '一般非超導陶瓷態');
+            s = s.replace(/\(Exothermic\)/g, '（放熱）');
+            s = s.replace(/\(Endothermic\)/g, '（吸熱）');
+            s = s.replace(/\(Endergonic\)/g, '（吸能合成）');
+            s = s.replace(/\(Unfolding\)/g, '（蛋白質結構展開）');
+            s = s.replace(/\(Photonic\)/g, '（光能激發）');
+            s = s.replace(/\(Ea lowered\)/g, '（活化能大幅降低）');
+            s = s.replace(/\(Macromolecular\)/g, '（大分子結構重組）');
+            s = s.replace(/x Baseline/g, '倍 基準速率');
+            s = s.replace(/x Q₁₀ Metabolic Rate/g, '倍 Q₁₀ 代謝速率');
+
+            // 4. 科學觀察與原理解析 (Observation & Danger Rationale) 動態句子
+            s = s.replace(/^METAL \+ ACID REDOX \((.+)\)$/, '金屬與酸氧化還原反應 ($1)');
+            s = s.replace(/^SNELL'S LAW OPTICAL REFRACTION \(θ₂=(.+)\)$/, '司乃耳定律光學折射 (折射角 θ₂=$1)');
+            s = s.replace(/^(.+) ACTIVE$/, '$1 酵素催化進行中');
+            s = s.replace(/^CRITICAL SAFETY ALERT: Never mix household cleaners! Evolves (.+) mL\/s of toxic chloramine gas\.$/,
+                '極度危險警告：絕對不可混合家用清潔劑！目前正以每秒 $1 mL 的速率釋放劇毒氯胺氣體。');
+            s = s.replace(/^9–10\/10 Severe Danger: (.+)g (Potassium|Sodium) reacts violently with water, igniting liberated H₂ gas while creating corrosive alkali \(pH 13\.7\)\.$/,
+                (_, g, m) => `9–10/10 劇烈爆炸危險：${g}g 金屬${m === 'Potassium' ? '鉀' : '鈉'}與水發生極劇烈反應，釋放高熱點燃產生的氫氣，並形成強鹼性溶液 (pH 13.7)。`);
+            s = s.replace(/^(.+)g (Potassium|Sodium) ignites hydrogen gas on contact with water\.$/,
+                (_, g, m) => `${g}g 金屬${m === 'Potassium' ? '鉀' : '鈉'}接觸水後劇烈反應並點燃釋放出的氫氣！`);
+            s = s.replace(/^(.+)g Calcium Carbide generates (.+) mL\/s of acetylene gas\.$/,
+                '$1g 電石（碳化鈣）與水反應，正以每秒 $2 mL 的速率產生易燃的乙炔氣體。');
+            s = s.replace(/^Aluminum dissolves rapidly in alkali, evolving (.+) mL\/s of flammable hydrogen\.$/,
+                '鋁箔在強鹼中迅速溶解，正以每秒 $1 mL 的速率釋放易燃的氫氣氣泡。');
+            s = s.replace(/^Catalyst decomposes peroxide into (.+) mL\/s of O₂ gas trapped inside dish soap bubbles\.$/,
+                '催化劑迅速將雙氧水分解，每秒產生 $1 mL 的氧氣並被洗碗精包覆成大量噴發泡沫！');
+            s = s.replace(/^Carbonate neutralizes acid, evolving (.+) mL\/s of CO₂ bubbles\.$/,
+                '碳酸鹽與酸發生中和反應，正以每秒 $1 mL 的速率冒出大量二氧化碳氣泡。');
+            s = s.replace(/^Microscopic cavities on Mentos nucleate (.+) mL\/s of dissolved CO₂ into a geyser!$/,
+                '曼陀珠表面的微小孔洞引發異相成核，瞬間釋放每秒 $1 mL 的二氧化碳形成可樂噴泉！');
+            s = s.replace(/^Breaking ionic bonds absorbs heat from water, dropping temperature by (.+)°C\.$/,
+                '破壞離子鍵結溶解於水時吸收周圍熱量，使溶液溫度大幅下降了 $1°C。');
+            s = s.replace(/^(\d+)\/10 Rating: Mineral acid \((.+)M\) dissolves (.+) metal while evolving flammable H₂ gas\.$/,
+                '$1/10 中度危險：濃度 $2M 的強酸正在溶解 $3 金屬，並釋放出易燃的氫氣氣泡。');
+            s = s.replace(/^(.+) dissolves in (.+)M acid, releasing (.+) mL\/s of H₂ bubbles\.$/,
+                '金屬 $1 正在濃度 $2M 的酸液中溶解，以每秒 $3 mL 的速率產生氫氣泡。');
+            s = s.replace(/^9V battery electrodes split liquid into (.+) mL\/s of gas bubbles\.$/,
+                '9V 電池電極正在電解水溶液，以每秒 $1 mL 的速率分解出氣體氣泡。');
+            s = s.replace(/^H⁺ and OH⁻ neutralize exothermically \(ΔT \+(.+)°C\)\. pH is (.+)\.$/,
+                '酸中的氫離子 (H⁺) 與鹼中的氫氧根離子 (OH⁻) 發生放熱中和反應（溫升 +$1°C），目前 pH 值為 $2。');
+            s = s.replace(/^At (.+)°C, thermal energy disrupts hydrogen bonds in (.+)—so hydrogen peroxide no longer bubbles!$/,
+                '在 $1°C 的高溫下，熱能破壞了「$2」內部的氫鍵與立體結構，使酵素永久失活，雙氧水不再冒出氣泡！');
+            s = s.replace(/^(.+) breaks down H₂O₂ at (.+) mL\/s O₂\. Try raising temperature above 55°C to observe enzyme denaturation!$/,
+                '「$1」中的過氧化氫酶正以每秒 $2 mL 的速率將雙氧水分解成氧氣！試著把溫度調高到 55°C 以上，觀察酵素高溫變性失活的現象。');
+            s = s.replace(/^Under (.+), Elodea produces (.+) mL\/s of pure O₂ bubbles\.$/,
+                (_, l, r) => `在「${l === '10,000 lux Grow LED' ? '10,000 lux 植物生長燈' : '一般室內光線'}」照射下，水蘊草進行光合作用並以每秒 ${r} mL 的速率釋放純氧氣泡。`);
+            s = s.replace(/^Yeast metabolizes sugar at (.+)°C, evolving (.+) mL\/s of CO₂ bubbles\.$/,
+                '酵母菌在 $1°C 下分解糖分進行無氧呼吸，以每秒 $2 mL 的速率產生二氧化碳氣泡。');
+            s = s.replace(/^Current through (\d+) turns of copper wire magnetizes the (.+) to (.+) mT!$/,
+                (_, t, core, b) => `電流通過 ${t} 匝銅線圈後產生磁場，將「${core.includes('iron') ? '鐵釘導磁鐵芯（磁導率使磁場增強 4.5 倍）' : '空氣線圈核心'}」磁化並產生 ${b} mT 的磁場強度！`);
+            s = s.replace(/^Moving the N52 magnet through the (\d+)-turn coil induces (.+) V AC, lighting the LED!$/,
+                '移動 N52 強力磁鐵穿過 $1 匝線圈改變磁通量，成功感應出 $2 V 的交流電壓並點亮 LED 燈！');
+            s = s.replace(/^Light entering medium \(n=(.+)\) at (.+)° bends toward the normal to (.+)°! Adjust Angle slider to sweep incidence\.$/,
+                '光線以 $2° 入射角進入折射率 n=$1 的介質時，會向法線偏折至 $3°！試著調整「角度/磁場」滑桿來觀察入射角與折射角的變化。');
+            s = s.replace(/^At incline angle (.+)°, the rolling mass reaches (.+) m\/s at the bottom of the ramp!$/,
+                '當斜坡傾角為 $1° 時，重力位能轉換為動能，使滾動小球在斜坡底部達到 $2 m/s 的速度！');
+
+            // 5. 歷史紀錄與提示訊息
+            s = s.replace(/^Switched workspace to (.+)\.$/, '已切換實驗工作區至「$1」。');
+            s = s.replace(/^Applied Bunsen \/ Kitchen Torch flame to vessel\.$/, '已使用本生燈 / 噴火槍對容器加熱點火。');
+            s = s.replace(/^Switched on 365nm UV Blacklight \/ Fluorescence Lamp\.$/, '已開啟 365nm 紫外線螢光激發燈。');
+            s = s.replace(/^Placed apparatus in (.+)°C Ice Bath\.$/, '已將實驗裝置放入 $1°C 冰水浴中冷卻。');
+            s = s.replace(/^Added \+10 mL Distilled Water via Dropper\.$/, '已使用滴管加入 +10 mL 蒸餾水。');
+            s = s.replace(/^Used Mortar & Pestle to pulverize solids\.$/, '已使用研缽與研杵將固體磨碎（增加反應表面積）。');
+            s = s.replace(/^Switched to 400x Compound Microscope view\.$/, '已切換至 400 倍複式光學顯微鏡視角。');
+            s = s.replace(/^Returned to macroscopic culture view\.$/, '已切回培養瓶肉眼觀察視角。');
+            s = s.replace(/^Set Warm Incubator to optimal 37\.0°C\.$/, '已將恆溫培養箱設定為最適合酵素的 37.0°C。');
+            s = s.replace(/^Heated sample in 85°C Water Bath \(enzyme denaturation test\)\.$/, '已將樣本放入 85°C 熱水浴加熱（測試酵素高溫變性）。');
+            s = s.replace(/^Activated Full-Spectrum Grow LED \(10,000 lux\)\.$/, '已開啟全光譜植物生長燈 (10,000 lux)。');
+            s = s.replace(/^Homogenized biological sample with Blender \/ Muddler\.$/, '已使用果汁機 / 搗碎棒均質化打破植物細胞壁。');
+            s = s.replace(/^Micropipetted \+10 mL LB Nutrient Broth\.$/, '已使用微量吸管加入 +10 mL LB 微生物營養液。');
+            s = s.replace(/^Activated (.+) optical beam\.$/, '已啟動「$1」光學雷射光束。');
+            s = s.replace(/^Energized 50 kV Mini Tesla Coil\.$/, '已啟動 50 kV 迷你特斯拉高壓線圈。');
+            s = s.replace(/^Evacuated chamber to near-vacuum \(0\.05 atm\)\.$/, '已將實驗艙抽氣至近真空狀態 (0.05 atm)。');
+            s = s.replace(/^Connected 18V Variable DC Power Supply\.$/, '已連接 18V 可調式直流電源供應器。');
+            s = s.replace(/^Cooled apparatus to -196°C in Cryo Bath\.$/, '已將實驗裝置放入 -196°C 超低溫冷卻浴中。');
+            s = s.replace(/^Increased (.+) to (.+)\.$/, '已將「$1」的用量調整為 $2。');
+            s = s.replace(/^Placed (.+) \[(.+)\](.*) on workbench\.$/, '已將「$1」[$2]$3 放入實驗工作台。');
+            s = s.replace(/^Removed (.+) from workbench\.$/, '已從實驗工作台移除 $1。');
+            s = s.replace(/^Cleared and reset active workbench\.$/, '已清空並重設目前實驗工作台。');
+            s = s.replace(/^Restored baseline (.+) environmental parameters\.$/, '已恢復「$1」的預設環境參數。');
+
+            return s;
         }
 
-        if (FULL_ZH_DICT[trimmed]) {
-            node.nodeValue = raw.replace(trimmed, FULL_ZH_DICT[trimmed]);
-        } else {
-            const dyn = translateDynamicString(trimmed);
-            if (dyn !== trimmed) {
-                node.nodeValue = raw.replace(trimmed, dyn);
+        const originalTextNodeMap = new WeakMap();
+
+        function translateTextNode(node) {
+            const raw = node.nodeValue;
+            const trimmed = raw.trim();
+            if (!trimmed) return;
+
+            if (!originalTextNodeMap.has(node)) {
+                originalTextNodeMap.set(node, raw);
+            }
+
+            if (FULL_ZH_DICT[trimmed]) {
+                node.nodeValue = raw.replace(trimmed, FULL_ZH_DICT[trimmed]);
+            } else {
+                const dyn = translateDynamicString(trimmed);
+                if (dyn !== trimmed) {
+                    node.nodeValue = raw.replace(trimmed, dyn);
+                }
             }
         }
-    }
 
-    const searchInput = document.getElementById('reagentSearchInput');
-    if (searchInput) {
-        searchInput.placeholder = "搜尋進階實驗材料、生活用品或器材...";
-    }
-}
+        function applyTranslationToDOM(root = document.body) {
+            if (currentLang !== 'zh') return;
+            if (root.nodeType === Node.TEXT_NODE) {
+                translateTextNode(root);
+                return;
+            }
+            const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, null, false);
+            let node;
+            while ((node = walker.nextNode())) {
+                translateTextNode(node);
+            }
 
-function restoreEnglishDOM() {
-    const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT, null, false);
-    let node;
-    while ((node = walker.nextNode())) {
-        if (originalTextNodeMap.has(node)) {
-            node.nodeValue = originalTextNodeMap.get(node);
+            const searchInput = document.getElementById('reagentSearchInput');
+            if (searchInput) {
+                searchInput.placeholder = "搜尋進階實驗材料、生活用品或器材...";
+            }
         }
-    }
-    const searchInput = document.getElementById('reagentSearchInput');
-    if (searchInput) {
-        searchInput.placeholder = "Search advanced materials, daily items, tools...";
-    }
-}
 
-function toggleLanguage() {
-    currentLang = currentLang === 'en' ? 'zh' : 'en';
-    const isZh = currentLang === 'zh';
-    document.getElementById('langLabel').textContent = isZh ? 'English' : '繁體中文';
-
-    if (isZh) {
-        applyTranslationToDOM(document.body);
-        // 啟動自動監聽器：切換實驗室、點擊器材或更新數值時自動翻譯
-        if (!langObserver) {
-            langObserver = new MutationObserver(() => {
-                if (currentLang === 'zh') {
-                    applyTranslationToDOM(document.body);
+        function restoreEnglishDOM() {
+            const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT, null, false);
+            let node;
+            while ((node = walker.nextNode())) {
+                if (originalTextNodeMap.has(node)) {
+                    node.nodeValue = originalTextNodeMap.get(node);
                 }
-            });
-            langObserver.observe(document.body, { childList: true, subtree: true, characterData: true });
+            }
+            const searchInput = document.getElementById('reagentSearchInput');
+            if (searchInput) {
+                searchInput.placeholder = "Search advanced materials, daily items, tools...";
+            }
         }
-        if (typeof showToast === 'function') showToast('已切換為完整繁體中文模式！', 'info');
-    } else {
-        if (langObserver) {
-            langObserver.disconnect();
-            langObserver = null;
+
+        function toggleLanguage() {
+            currentLang = currentLang === 'en' ? 'zh' : 'en';
+            const isZh = currentLang === 'zh';
+            document.getElementById('langLabel').textContent = isZh ? 'English' : '繁體中文';
+
+            if (isZh) {
+                applyTranslationToDOM(document.body);
+                if (!langObserver) {
+                    langObserver = new MutationObserver((mutations) => {
+                        if (currentLang !== 'zh') return;
+                        for (const m of mutations) {
+                            if (m.type === 'characterData') {
+                                translateTextNode(m.target);
+                            } else if (m.type === 'childList') {
+                                m.addedNodes.forEach(n => {
+                                    if (n.nodeType === Node.TEXT_NODE || n.nodeType === Node.ELEMENT_NODE) {
+                                        applyTranslationToDOM(n);
+                                    }
+                                });
+                            }
+                        }
+                    });
+                    langObserver.observe(document.body, { childList: true, subtree: true, characterData: true });
+                }
+                if (typeof showToast === 'function') showToast('已切換為 100% 完整繁體中文模式！', 'info');
+            } else {
+                if (langObserver) {
+                    langObserver.disconnect();
+                    langObserver = null;
+                }
+                restoreEnglishDOM();
+                if (typeof switchLabMode === 'function' && typeof labState !== 'undefined') {
+                    switchLabMode(labState.activeLab, true);
+                }
+                if (typeof showToast === 'function') showToast('Switched back to English!', 'info');
+            }
         }
-        restoreEnglishDOM();
-        // 重新刷新目前實驗室畫面以還原所有動態文字
-        if (typeof switchLabMode === 'function' && typeof labState !== 'undefined') {
-            switchLabMode(labState.activeLab, true);
-        }
-        if (typeof showToast === 'function') showToast('Switched back to English!', 'info');
-    }
-}
+
     </script>
 </body>
 </html>
