@@ -5020,213 +5020,266 @@
         }
 
     </script>
-    <!-- ==================== AetherLab V2 無損外掛模組 (貼在 </body> 上方) ==================== -->
+<!-- ==================== AetherLab V2 強化修正版 (貼在 </script> 之後、</body> 之前) ==================== -->
 <style>
   #v2-dock {
-    position: fixed; bottom: 14px; left: 50%; transform: translateX(-50%);
-    z-index: 9999; background: rgba(15, 23, 42, 0.94);
-    border: 1px solid #38bdf8; border-radius: 999px;
-    padding: 6px 14px; display: flex; align-items: center; gap: 8px;
-    box-shadow: 0 8px 24px rgba(0,0,0,0.55); backdrop-filter: blur(8px);
-    font-family: -apple-system, BlinkMacSystemFont, "PingFang TC", "Microsoft JhengHei", sans-serif;
+    position: fixed !important; bottom: 16px !important; left: 50% !important;
+    transform: translateX(-50%) !important; z-index: 2147483646 !important;
+    background: #0f172a !important; border: 2px solid #38bdf8 !important;
+    border-radius: 999px !important; padding: 8px 16px !important;
+    display: flex !important; align-items: center !important; gap: 8px !important;
+    box-shadow: 0 10px 30px rgba(0,0,0,0.8) !important;
+    pointer-events: auto !important;
+    font-family: -apple-system, BlinkMacSystemFont, "PingFang TC", "Microsoft JhengHei", sans-serif !important;
   }
   #v2-dock button {
-    background: #1e293b; color: #f8fafc; border: 1px solid #475569;
-    border-radius: 999px; padding: 5px 11px; font-size: 12px; font-weight: 600;
-    cursor: pointer; transition: 0.15s; white-space: nowrap;
+    background: #1e293b !important; color: #ffffff !important;
+    border: 1px solid #64748b !important; border-radius: 999px !important;
+    padding: 6px 12px !important; font-size: 12px !important; font-weight: 700 !important;
+    cursor: pointer !important; pointer-events: auto !important;
   }
-  #v2-dock button:hover { border-color: #38bdf8; background: #0f172a; }
-  #v2-dock button.v2-primary { background: #0284c7; border-color: #38bdf8; }
-  #v2-dock button.v2-success { background: #059669; border-color: #34d399; }
+  #v2-dock button:hover { border-color: #38bdf8 !important; background: #0284c7 !important; }
   #v2-hypo-strip {
-    position: fixed; top: 54px; left: 50%; transform: translateX(-50%);
-    z-index: 9998; background: rgba(14, 116, 144, 0.92); color: #fff;
-    padding: 4px 14px; border-radius: 6px; font-size: 12px;
-    border: 1px solid #38bdf8; display: none; max-width: 80vw;
-    box-shadow: 0 4px 12px rgba(0,0,0,0.3);
+    position: fixed !important; top: 56px !important; left: 50% !important;
+    transform: translateX(-50%) !important; z-index: 2147483645 !important;
+    background: #0e7490 !important; color: #ffffff !important;
+    padding: 6px 16px !important; border-radius: 8px !important; font-size: 12px !important;
+    border: 1px solid #38bdf8 !important; display: none; max-width: 85vw !important;
   }
   .v2-modal-bg {
-    position: fixed; inset: 0; background: rgba(2, 6, 23, 0.78);
-    z-index: 10000; display: none; align-items: center; justify-content: center; padding: 16px;
+    position: fixed !important; inset: 0 !important;
+    background: rgba(2, 6, 23, 0.85) !important; z-index: 2147483647 !important;
+    display: none; align-items: center !important; justify-content: center !important;
+    padding: 16px !important; pointer-events: auto !important;
   }
-  .v2-modal-bg.open { display: flex; }
+  .v2-modal-bg.open { display: flex !important; }
   .v2-modal {
-    background: #0f172a; color: #f1f5f9; border: 1px solid #334155;
-    border-radius: 12px; width: 100%; max-width: 680px; max-height: 88vh;
-    overflow-y: auto; padding: 18px; font-size: 13px;
-    font-family: -apple-system, BlinkMacSystemFont, "PingFang TC", "Microsoft JhengHei", sans-serif;
+    background: #0f172a !important; color: #f8fafc !important;
+    border: 2px solid #38bdf8 !important; border-radius: 12px !important;
+    width: 100% !important; max-width: 660px !important; max-height: 88vh !important;
+    overflow-y: auto !important; padding: 20px !important; font-size: 13px !important;
+    font-family: -apple-system, BlinkMacSystemFont, "PingFang TC", "Microsoft JhengHei", sans-serif !important;
   }
-  .v2-modal h3 { margin: 0 0 12px; color: #38bdf8; font-size: 16px; display: flex; justify-content: space-between; }
   .v2-field { margin-bottom: 10px; }
-  .v2-field label { display: block; font-size: 12px; color: #94a3b8; margin-bottom: 4px; font-weight: 600; }
+  .v2-field label { display: block; font-size: 12px; color: #38bdf8; margin-bottom: 4px; font-weight: 700; }
   .v2-field input, .v2-field textarea {
-    width: 100%; background: #1e293b; color: #f8fafc; border: 1px solid #475569;
-    border-radius: 6px; padding: 6px 9px; font-size: 12px; box-sizing: border-box;
+    width: 100% !important; background: #1e293b !important; color: #ffffff !important;
+    border: 1px solid #475569 !important; border-radius: 6px !important;
+    padding: 7px 10px !important; font-size: 12px !important; box-sizing: border-box !important;
   }
-  .v2-grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
   .v2-table { width: 100%; border-collapse: collapse; font-size: 12px; margin-top: 8px; }
-  .v2-table th, .v2-table td { border: 1px solid #334155; padding: 6px; text-align: left; }
+  .v2-table th, .v2-table td { border: 1px solid #475569; padding: 6px; text-align: left; color: #f8fafc; }
   .v2-table th { background: #1e293b; color: #38bdf8; }
   #v2-print-sheet { display: none; }
   @media print {
     body > *:not(#v2-print-sheet) { display: none !important; }
-    #v2-print-sheet {
-      display: block !important; background: #fff; color: #111;
-      padding: 16px; font-family: "PingFang TC", "Microsoft JhengHei", sans-serif;
-      font-size: 12px; line-height: 1.55;
-    }
-    #v2-print-sheet h1 { font-size: 18px; border-bottom: 2px solid #111; padding-bottom: 4px; margin: 0 0 6px; }
-    #v2-print-sheet .v2-pbox { border: 1px solid #999; border-radius: 4px; padding: 8px 10px; margin-bottom: 10px; }
-    #v2-print-sheet table { width: 100%; border-collapse: collapse; margin-top: 6px; }
-    #v2-print-sheet th, #v2-print-sheet td { border: 1px solid #666; padding: 5px; text-align: left; }
-    #v2-print-sheet th { background: #f1f5f9; }
-    #v2-print-sheet img { max-width: 100%; max-height: 220px; border: 1px solid #ccc; margin-top: 6px; }
+    #v2-print-sheet { display: block !important; background: #fff !important; color: #111 !important; padding: 16px; }
   }
 </style>
 
-<!-- 頂部假說提示條 -->
 <div id="v2-hypo-strip"></div>
 
-<!-- 底部浮動 V2 探究工具列 -->
 <div id="v2-dock">
   <span style="color:#38bdf8; font-weight:700; font-size:12px;">🔬 V2 探究模組</span>
-  <button class="v2-primary" onclick="V2.openHypo()">1. 假說與變因設定</button>
-  <button class="v2-success" onclick="V2.recordTrial()">2. ＋ 紀錄本次實驗 (<span id="v2-count">0</span>)</button>
-  <button onclick="V2.openTrials()">3. 多次數據與圖表</button>
-  <button onclick="V2.exportCSV()">📥 下載 CSV</button>
-  <button onclick="V2.printPDF()">🖨️ 列印 / 存成 PDF</button>
+  <button type="button" id="v2-btn-hypo">1. 假說與變因</button>
+  <button type="button" id="v2-btn-rec">2. ＋紀錄實驗 (<span id="v2-count">0</span>)</button>
+  <button type="button" id="v2-btn-table">3. 數據與圖表</button>
+  <button type="button" id="v2-btn-csv">📥 CSV</button>
+  <button type="button" id="v2-btn-pdf">🖨️ PDF 報告</button>
 </div>
 
-<!-- 假說與變因設定視窗 -->
 <div class="v2-modal-bg" id="v2-hypo-modal">
   <div class="v2-modal">
-    <h3>
-      <span>🔬 實驗前假說與變因設計（科學方法引導）</span>
-      <button onclick="V2.closeModal('v2-hypo-modal')" style="background:none;border:none;color:#94a3b8;cursor:pointer;font-size:16px;">✕</button>
-    </h3>
-    <div class="v2-field">
-      <label>學生姓名 / 班級（僅供個人學習單列印，離線不外傳）</label>
-      <input id="v2-student" placeholder="例如：701 王小明" />
+    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
+      <strong style="font-size:16px; color:#38bdf8;">🔬 實驗前假說與變因設計</strong>
+      <button type="button" id="v2-close-hypo" style="background:#334155;color:#fff;border:none;border-radius:6px;padding:4px 10px;cursor:pointer;">✕ 關閉</button>
     </div>
-    <div class="v2-field">
-      <label>探究問題（Research Question）</label>
-      <input id="v2-question" placeholder="例如：溫度升高會如何影響馬鈴薯過氧化氫酶分解雙氧水的速率？" />
+    <div class="v2-field"><label>學生姓名 / 班級</label><input id="v2-student" placeholder="例如：701 謝宇智" /></div>
+    <div class="v2-field"><label>探究問題</label><input id="v2-question" placeholder="例如：溫度變化會如何影響過氧化氫酶分解雙氧水的速率？" /></div>
+    <div class="v2-field"><label>實驗假說（如果……那麼……因為……）</label><textarea id="v2-hypothesis" rows="2"></textarea></div>
+    <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px;">
+      <div class="v2-field"><label>操作變因 (IV)</label><input id="v2-iv" /></div>
+      <div class="v2-field"><label>應變變因 (DV)</label><input id="v2-dv" /></div>
     </div>
-    <div class="v2-field">
-      <label>實驗假說（如果……那麼……因為……）</label>
-      <textarea id="v2-hypothesis" rows="2" placeholder="如果環境溫度在 37°C 左右，那麼酵素活性最高、產生氧氣最快；若超過 60°C，速率會大幅下降，因為高溫破壞了酵素結構。"></textarea>
-    </div>
-    <div class="v2-grid2">
-      <div class="v2-field">
-        <label>操作變因（IV - 你主動改變的條件）</label>
-        <input id="v2-iv" placeholder="例如：培養溫度 (10°C / 37°C / 80°C)" />
-      </div>
-      <div class="v2-field">
-        <label>應變變因（DV - 你觀察測量的感測器數值）</label>
-        <input id="v2-dv" placeholder="例如：氣體產生速率 (mL/s)" />
-      </div>
-    </div>
-    <div class="v2-field">
-      <label>控制變因（保持不變的條件）</label>
-      <input id="v2-cv" placeholder="例如：馬鈴薯質量 20g、3% 雙氧水 60mL" />
-    </div>
+    <div class="v2-field"><label>控制變因 (CV)</label><input id="v2-cv" /></div>
     <div style="display:flex; justify-content:flex-end; gap:8px; margin-top:12px;">
-      <button onclick="V2.fillSample()" style="padding:6px 12px; border-radius:6px; background:#334155; color:#fff; border:none; cursor:pointer;">填入國中範例</button>
-      <button onclick="V2.saveHypo()" style="padding:6px 14px; border-radius:6px; background:#0284c7; color:#fff; border:none; font-weight:700; cursor:pointer;">儲存並顯示於實驗台</button>
+      <button type="button" id="v2-fill-sample" style="padding:6px 12px;border-radius:6px;background:#334155;color:#fff;border:none;cursor:pointer;">填入範例</button>
+      <button type="button" id="v2-save-hypo" style="padding:6px 14px;border-radius:6px;background:#0284c7;color:#fff;border:none;font-weight:700;cursor:pointer;">儲存套用</button>
     </div>
   </div>
 </div>
 
-<!-- 多次實驗數據表與趨勢圖視窗 -->
 <div class="v2-modal-bg" id="v2-trials-modal">
   <div class="v2-modal">
-    <h3>
-      <span>📊 多次實驗數據對照表與趨勢圖</span>
-      <button onclick="V2.closeModal('v2-trials-modal')" style="background:none;border:none;color:#94a3b8;cursor:pointer;font-size:16px;">✕</button>
-    </h3>
-    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
-      <span style="font-size:12px; color:#94a3b8;">系統會自動擷取原版遙測面板上的即時讀數：</span>
-      <button onclick="V2.clearTrials()" style="padding:4px 9px; border-radius:5px; background:#7f1d1d; color:#fecaca; border:none; cursor:pointer; font-size:11px;">清空全部紀錄</button>
+    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
+      <strong style="font-size:16px; color:#38bdf8;">📊 多次實驗數據對照表與趨勢圖</strong>
+      <button type="button" id="v2-close-trials" style="background:#334155;color:#fff;border:none;border-radius:6px;padding:4px 10px;cursor:pointer;">✕ 關閉</button>
     </div>
-    <div style="overflow-x:auto;">
-      <table class="v2-table">
-        <thead>
-          <tr>
-            <th>次別</th>
-            <th>操作變因備註</th>
-            <th>溫度</th>
-            <th>指標 2 (pH/電壓/折射)</th>
-            <th>速率 / 通量</th>
-            <th>危險星等</th>
-          </tr>
-        </thead>
-        <tbody id="v2-tbody">
-          <tr><td colspan="6" style="text-align:center; color:#64748b;">尚無實驗紀錄，請調整參數後點擊下方「2. ＋ 紀錄本次實驗」</td></tr>
-        </tbody>
-      </table>
-    </div>
-    <div style="margin-top:12px; font-size:12px; color:#94a3b8;">各次實驗速率／通量對照圖：</div>
-    <canvas id="v2-bar-canvas" width="620" height="160" style="width:100%; background:#1e293b; border:1px solid #334155; border-radius:6px; margin-top:4px;"></canvas>
+    <button type="button" id="v2-clear-trials" style="padding:4px 10px;border-radius:6px;background:#991b1b;color:#fff;border:none;cursor:pointer;font-size:11px;margin-bottom:6px;">清空紀錄</button>
+    <table class="v2-table">
+      <thead><tr><th>次別</th><th>操作變因備註</th><th>溫度</th><th>指標 2</th><th>速率／通量</th><th>危險星等</th></tr></thead>
+      <tbody id="v2-tbody"><tr><td colspan="6" style="text-align:center;">尚無實驗紀錄</td></tr></tbody>
+    </table>
+    <canvas id="v2-bar-canvas" width="600" height="150" style="width:100%;background:#1e293b;border:1px solid #475569;border-radius:6px;margin-top:10px;"></canvas>
     <div class="v2-field" style="margin-top:10px;">
-      <label>實驗結論與假說驗證反思（會一併輸出至 PDF 學習單）</label>
-      <textarea id="v2-conclusion" rows="3" placeholder="根據以上多次實驗數據，我的原始假說是否成立？數據變化趨勢說明了什麼科學原理？"></textarea>
+      <label>實驗結論與反思</label>
+      <textarea id="v2-conclusion" rows="3" placeholder="根據多次實驗數據，我的假說是否成立？"></textarea>
     </div>
   </div>
 </div>
 
-<!-- 列印專用單頁報告容器 -->
 <div id="v2-print-sheet"></div>
 
 <script>
-(function() {
-  // 1. 自動修補原版中文字典漏掉的 Baker's Dry Yeast
-  if (typeof FULL_ZH_DICT !== 'undefined' && !FULL_ZH_DICT["Baker's Dry Yeast"]) {
-    FULL_ZH_DICT["Baker's Dry Yeast"] = FULL_ZH_DICT["Baker's Yeast Culture"] || "乾酵母菌粉";
-  }
+window.addEventListener('DOMContentLoaded', initV2Module);
+if (document.readyState === 'complete' || document.readyState === 'interactive') {
+  setTimeout(initV2Module, 100);
+}
 
-  const state = {
-    hypo: { student: '', question: '', hypothesis: '', iv: '', dv: '', cv: '' },
-    trials: []
-  };
+var v2Initialized = false;
+function initV2Module() {
+  if (v2Initialized) return;
+  v2Initialized = true;
 
-  // 從原版 5024 行 DOM 自動擷取當前感測器讀數與實驗台項目
+  var state = { hypo: {}, trials: [] };
+
   function scrapeTelemetry() {
-    const text = document.body.innerText;
-    const tempMatch = text.match(/(-?\d+(?:\.\d+)?)\s*°C/);
-    const phOrVoltMatch = text.match(/(pH\s*\d+(?:\.\d+)?|\d+(?:\.\d+)?\s*V|\d+(?:\.\d+)?\s*n)/i);
-    const rateMatch = text.match(/(\d+(?:\.\d+)?)\s*(mL\/s|mWb\/s|µSv\/h|bubbles\/m|Hz)/i);
-    const dangerMatch = text.match(/(\d+)\s*\/\s*10/);
-
-    // 抓取目前加入實驗台的器材名稱
-    const activeChips = Array.from(document.querySelectorAll('[class*="bench"] [class*="item"], [class*="chip"], [class*="badge"]'))
-      .map(el => el.innerText.trim())
-      .filter(t => t.length > 1 && t.length < 35)
-      .slice(0, 8);
-
+    var txt = document.body.innerText || '';
+    var tM = txt.match(/(-?\d+(?:\.\d+)?)\s*°C/);
+    var m2M = txt.match(/(pH\s*\d+(?:\.\d+)?|\d+(?:\.\d+)?\s*V)/i);
+    var rM = txt.match(/(\d+(?:\.\d+)?)\s*(mL\/s|mWb\/s|µSv\/h|bubbles\/m|Hz)/i);
+    var dM = txt.match(/(\d+)\s*\/\s*10/);
     return {
-      temp: tempMatch ? tempMatch[0] : '25.0 °C',
-      metric2: phOrVoltMatch ? phOrVoltMatch[0] : 'pH 7.00',
-      rateStr: rateMatch ? rateMatch[0] : '0.0 mL/s',
-      rateNum: rateMatch ? parseFloat(rateMatch[1]) : 0,
-      danger: dangerMatch ? dangerMatch[0] : '1/10',
-      items: activeChips.length ? [...new Set(activeChips)].join('、') : '依畫面實驗配置'
+      temp: tM ? tM[0] : '25.0 °C',
+      m2: m2M ? m2M[0] : 'pH 7.00',
+      rateStr: rM ? rM[0] : '0.0 mL/s',
+      rateNum: rM ? parseFloat(rM[1]) : 0,
+      danger: dM ? dM[0] : '1/10'
     };
   }
 
-  function drawBarChart() {
-    const canvas = document.getElementById('v2-bar-canvas');
-    if (!canvas) return;
-    const ctx = canvas.getContext('2d');
-    ctx.clearRect(0, 0, canvas.width, canvas.height);
+  function renderTableAndChart() {
+    var tbody = document.getElementById('v2-tbody');
+    if (!state.trials.length) {
+      tbody.innerHTML = '<tr><td colspan="6" style="text-align:center;">尚無實驗紀錄</td></tr>';
+    } else {
+      tbody.innerHTML = state.trials.map(function(t) {
+        return '<tr><td>'+t.num+'</td><td>'+t.note+'</td><td>'+t.temp+'</td><td>'+t.m2+'</td><td>'+t.rateStr+'</td><td>'+t.danger+'</td></tr>';
+      }).join('');
+    }
+    var c = document.getElementById('v2-bar-canvas');
+    var ctx = c.getContext('2d');
+    ctx.clearRect(0, 0, c.width, c.height);
     if (!state.trials.length) return;
-    const maxVal = Math.max(5, ...state.trials.map(t => t.rateNum));
-    const barW = Math.min(48, (canvas.width - 60) / state.trials.length - 12);
-    state.trials.forEach((t, idx) => {
-      const x = 30 + idx * (barW + 14);
-      const h = (t.rateNum / maxVal) * (canvas.height - 45);
-      const y = canvas.height - 24 - h;
+    var maxV = Math.max(5, Math.max.apply(null, state.trials.map(function(t){ return t.rateNum; })));
+    var barW = Math.min(45, (c.width - 60) / state.trials.length - 10);
+    state.trials.forEach(function(t, i) {
+      var x = 30 + i * (barW + 12);
+      var h = (t.rateNum / maxV) * (c.height - 40);
+      var y = c.height - 22 - h;
       ctx.fillStyle = '#38bdf8';
       ctx.fillRect(x, y, barW, h);
-      ctx.fillStyle = '#f8faf
+      ctx.fillStyle = '#fff';
+      ctx.font = '11px sans-serif';
+      ctx.fillText('#' + t.num, x + 4, c.height - 6);
+      ctx.fillText(t.rateNum, x + 4, y - 4);
+    });
+  }
+
+  document.getElementById('v2-btn-hypo').addEventListener('click', function() {
+    document.getElementById('v2-hypo-modal').classList.add('open');
+  });
+  document.getElementById('v2-close-hypo').addEventListener('click', function() {
+    document.getElementById('v2-hypo-modal').classList.remove('open');
+  });
+  document.getElementById('v2-fill-sample').addEventListener('click', function() {
+    document.getElementById('v2-question').value = '溫度變化會如何影響過氧化氫酶分解雙氧水的速率？';
+    document.getElementById('v2-hypothesis').value = '如果溫度在 37°C 左右，產生氧氣速率最快；若超過 60°C，酵素變性導致速率大幅下降。';
+    document.getElementById('v2-iv').value = '環境溫度 (°C)';
+    document.getElementById('v2-dv').value = '氣體產生速率 (mL/s)';
+    document.getElementById('v2-cv').value = '馬鈴薯質量與雙氧水濃度';
+  });
+  document.getElementById('v2-save-hypo').addEventListener('click', function() {
+    state.hypo = {
+      student: document.getElementById('v2-student').value,
+      question: document.getElementById('v2-question').value,
+      hypothesis: document.getElementById('v2-hypothesis').value,
+      iv: document.getElementById('v2-iv').value,
+      dv: document.getElementById('v2-dv').value,
+      cv: document.getElementById('v2-cv').value
+    };
+    var strip = document.getElementById('v2-hypo-strip');
+    if (state.hypo.hypothesis) {
+      strip.style.display = 'block';
+      strip.textContent = '🔬 假說：' + state.hypo.hypothesis + '（IV: ' + (state.hypo.iv || '-') + ' → DV: ' + (state.hypo.dv || '-') + '）';
+    }
+    document.getElementById('v2-hypo-modal').classList.remove('open');
+  });
+
+  document.getElementById('v2-btn-rec').addEventListener('click', function() {
+    var snap = scrapeTelemetry();
+    var note = prompt('請輸入本次實驗的操作變因條件（例如：25°C 或 2倍濃度）：', snap.temp + ' / ' + snap.m2);
+    if (note === null) return;
+    state.trials.push({
+      num: state.trials.length + 1,
+      note: note || '-',
+      temp: snap.temp,
+      m2: snap.m2,
+      rateStr: snap.rateStr,
+      rateNum: snap.rateNum,
+      danger: snap.danger
+    });
+    document.getElementById('v2-count').textContent = state.trials.length;
+    renderTableAndChart();
+  });
+
+  document.getElementById('v2-btn-table').addEventListener('click', function() {
+    renderTableAndChart();
+    document.getElementById('v2-trials-modal').classList.add('open');
+  });
+  document.getElementById('v2-close-trials').addEventListener('click', function() {
+    document.getElementById('v2-trials-modal').classList.remove('open');
+  });
+  document.getElementById('v2-clear-trials').addEventListener('click', function() {
+    state.trials = [];
+    document.getElementById('v2-count').textContent = '0';
+    renderTableAndChart();
+  });
+
+  document.getElementById('v2-btn-csv').addEventListener('click', function() {
+    if (!state.trials.length) { alert('請先按「2. ＋紀錄實驗」至少收集一筆數據！'); return; }
+    var rows = ['Trial,IV_Condition,Temperature,Metric2,Rate,Danger'].concat(
+      state.trials.map(function(t) {
+        return [t.num, '"' + t.note + '"', '"' + t.temp + '"', '"' + t.m2 + '"', '"' + t.rateStr + '"', '"' + t.danger + '"'].join(',');
+      })
+    );
+    var a = document.createElement('a');
+    a.href = URL.createObjectURL(new Blob(['\uFEFF' + rows.join('\n')], { type: 'text/csv;charset=utf-8;' }));
+    a.download = 'AetherLab_Data.csv';
+    a.click();
+  });
+
+  document.getElementById('v2-btn-pdf').addEventListener('click', function() {
+    renderTableAndChart();
+    var chartImg = document.getElementById('v2-bar-canvas').toDataURL('image/png');
+    var conclusion = document.getElementById('v2-conclusion').value || '（未填寫）';
+    var trHtml = state.trials.length ? state.trials.map(function(t) {
+      return '<tr><td>'+t.num+'</td><td>'+t.note+'</td><td>'+t.temp+'</td><td>'+t.m2+'</td><td>'+t.rateStr+'</td><td>'+t.danger+'</td></tr>';
+    }).join('') : '<tr><td colspan="6">尚無數據</td></tr>';
+    document.getElementById('v2-print-sheet').innerHTML =
+      '<h2>AetherLab 國中科學探究與假說驗證學習單（非作業繳交工具）</h2>' +
+      '<p><strong>學生：</strong>' + (state.hypo.student || '未填') + ' ｜ <strong>日期：</strong>' + new Date().toLocaleDateString() + '</p>' +
+      '<p><strong>探究問題：</strong>' + (state.hypo.question || '未設定') + '<br>' +
+      '<strong>實驗假說：</strong>' + (state.hypo.hypothesis || '未設定') + '<br>' +
+      '<strong>操作變因：</strong>' + (state.hypo.iv || '-') + ' ｜ <strong>應變變因：</strong>' + (state.hypo.dv || '-') + ' ｜ <strong>控制變因：</strong>' + (state.hypo.cv || '-') + '</p>' +
+      '<table border="1" cellspacing="0" cellpadding="5" style="width:100%;border-collapse:collapse;">' +
+      '<thead><tr><th>次別</th><th>條件</th><th>溫度</th><th>指標 2</th><th>速率</th><th>危險星等</th></tr></thead><tbody>' + trHtml + '</tbody></table>' +
+      (state.trials.length ? '<br><img src="' + chartImg + '" style="max-width:100%;border:1px solid #ccc;">' : '') +
+      '<p><strong>實驗結論：</strong>' + conclusion + '</p>';
+    window.print();
+  });
+}
+</script>
+<!-- ==================== V2 強化修正版結束 ==================== -->
 </body>
 </html>
