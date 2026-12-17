@@ -1863,7 +1863,7 @@ function printReport() {
   win.document.close();
 }
 
-// ===== TRANSLATION =====// ===== 完整繁體中文翻譯系統（支援靜態 + 動態內容）=====
+// ===== 完整繁體中文翻譯系統（支援靜態 + 動態內容）=====
 const ZH_DICT = {
   // --- 頂部與環境選項 ---
   '250 mL Borosilicate Vessel': '250 mL 硼矽酸鹽玻璃容器',
@@ -2061,7 +2061,6 @@ const ZH_DICT = {
   'Data copied to clipboard.': '已複製數據到剪貼簿。'
 };
 
-// 儲存英文原文以利切換回 English
 const origTextMap = new WeakMap();
 
 function translateTextNode(node) {
@@ -2076,7 +2075,6 @@ function translateTextNode(node) {
       node.nodeValue = raw.replace(trimmed, ZH_DICT[trimmed]);
       return;
     }
-    // 處理常見動態句型
     if (/^\d+\s+items$/.test(trimmed)) {
       node.nodeValue = raw.replace('items', '項');
     } else if (trimmed.endsWith(' + Heat')) {
@@ -2096,7 +2094,6 @@ function translateDOM(root = document.body) {
   }
 }
 
-// 監聽動態 DOM 變化（切換實驗室、更新分析結果、新增容器項目時自動翻譯）
 const i18nObserver = new MutationObserver(mutations => {
   if (currentLang !== 'zh') return;
   for (const m of mutations) {
@@ -2111,6 +2108,23 @@ const i18nObserver = new MutationObserver(mutations => {
   }
 });
 
+function updateLabActionLabels() {
+  const p = document.getElementById('primaryActionBtn');
+  const s = document.getElementById('secondaryActionBtn');
+  if (state.lab === 'chem') {
+    p.textContent = state.primaryOn ? 'Torch: ON' : 'Apply Torch / Heat';
+    s.textContent = 'Stir / Agitate';
+  }
+  if (state.lab === 'bio') {
+    p.textContent = state.primaryOn ? 'Microscope: ON' : 'Microscope View';
+    s.textContent = 'Agitate Culture';
+  }
+  if (state.lab === 'phys') {
+    p.textContent = state.primaryOn ? 'Beam: ON' : 'Pulse Beam';
+    s.textContent = 'Oscillate';
+  }
+}
+
 function applyLang(lang) {
   currentLang = lang;
   document.getElementById('langToggleBtn').textContent = lang === 'en' ? '繁體中文' : 'English';
@@ -2124,7 +2138,7 @@ function applyLang(lang) {
   });
   document.getElementById('audioToggleBtn').textContent = state.audioOn ? I18N[lang].audio_on : I18N[lang].audio_off;
 
-  // 重新渲染動態區域並套用全文翻譯
+  updateLabActionLabels();
   renderPresets();
   renderShelf();
   renderChamber();
@@ -2132,10 +2146,78 @@ function applyLang(lang) {
   translateDOM(document.body);
 }
 
-// 啟動監聽器
-window.addEventListener('load', () => {
-  i18nObserver.observe(document.body, { childList: true, subtree: true, characterData: true });
+// ===== EVENT WIRING =====
+document.querySelectorAll('.lab-tab').forEach(btn => {
+  btn.addEventListener('click', () => {
+    document.querySelectorAll('.lab-tab').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    state.lab = btn.dataset.lab;
+    state.bench = [];
+    state.primaryOn = false;
+    updateLabActionLabels();
+    renderPresets(); renderShelf(); renderChamber(); evaluate();
+  });
 });
+document.querySelectorAll('.shelf-tab').forEach(btn => {
+  btn.addEventListener('click', () => {
+    document.querySelectorAll('.shelf-tab').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    state.cat = btn.dataset.cat;
+    renderShelf();
+  });
+});
+document.querySelectorAll('.m-tab').forEach(btn => {
+  btn.addEventListener('click', () => {
+    document.querySelectorAll('.m-tab').forEach(b => b.classList.remove('active'));
+    document.querySelectorAll('.m-pane').forEach(p => p.classList.remove('active'));
+    btn.classList.add('active');
+    document.getElementById(`pane-${btn.dataset.mtab}`).classList.add('active');
+    if (btn.dataset.mtab === 'graph') resizeCanvases();
+  });
+});
+document.getElementById('shelfSearch').addEventListener('input', e => { state.search = e.target.value; renderShelf(); });
+document.getElementById('presetSelect').addEventListener('change', e => {
+  const p = PRESETS[state.lab][e.target.value];
+  if (!p || !p.items.length) return;
+  state.bench = [];
+  p.items.forEach(id => addToBench(id));
+  e.target.value = 0;
+});
+document.getElementById('copyDataBtn').addEventListener('click', copyData);
+document.getElementById('langToggleBtn').addEventListener('click', () => applyLang(currentLang === 'en' ? 'zh' : 'en'));
+document.getElementById('audioToggleBtn').addEventListener('click', () => {
+  state.audioOn = !state.audioOn;
+  document.getElementById('audioToggleBtn').textContent = state.audioOn ? I18N[currentLang].audio_on : I18N[currentLang].audio_off;
+});
+document.getElementById('primaryActionBtn').addEventListener('click', () => {
+  state.primaryOn = !state.primaryOn;
+  updateLabActionLabels();
+  evaluate();
+});
+document.getElementById('secondaryActionBtn').addEventListener('click', () => { state.stirPulse = 1.0; playTone(440, 0.06); });
+document.getElementById('clearBenchBtn').addEventListener('click', () => { state.bench = []; state.particles = []; state.primaryOn = false; updateLabActionLabels(); renderChamber(); evaluate(); });
+document.getElementById('clearLogBtn').addEventListener('click', () => { state.logs = []; document.getElementById('logList').innerHTML = ''; });
+document.getElementById('envTemp').addEventListener('input', e => { state.envTemp = Number(e.target.value); document.getElementById('envTempVal').textContent = `${state.envTemp} °C`; evaluate(); });
+document.getElementById('envParam2').addEventListener('input', e => { state.envParam2 = Number(e.target.value); document.getElementById('envParam2Val').textContent = `${(state.envParam2 / 10).toFixed(1)} atm`; evaluate(); });
+
+const wrap = document.getElementById('canvasWrap');
+wrap.addEventListener('dragover', e => { e.preventDefault(); wrap.classList.add('drag-over'); });
+wrap.addEventListener('dragleave', () => wrap.classList.remove('drag-over'));
+wrap.addEventListener('drop', e => {
+  e.preventDefault();
+  wrap.classList.remove('drag-over');
+  const id = e.dataTransfer.getData('text/plain');
+  if (id) addToBench(id);
+});
+
+document.getElementById('btnRecordTrial').addEventListener('click', recordTrial);
+document.getElementById('btnClearTrials').addEventListener('click', () => { state.trials = []; renderTrials(); });
+document.getElementById('btnExportCsv').addEventListener('click', exportCsv);
+document.getElementById('btnPrintReport').addEventListener('click', printReport);
+
+// ===== INIT =====
+window.addEventListener('load', () => {
+  document.getElementById('repDate').value = new Date().toISOString().split('T')[0];
   resizeCanvases();
   renderPresets();
   renderShelf();
@@ -2143,6 +2225,7 @@ window.addEventListener('load', () => {
   updateLabActionLabels();
   evaluate();
   addLog('AetherLab initialized (offline academic edition).');
+  i18nObserver.observe(document.body, { childList: true, subtree: true, characterData: true });
   requestAnimationFrame(loop);
 });
 </script>
