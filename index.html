@@ -1863,7 +1863,254 @@ function printReport() {
   win.document.close();
 }
 
-// ===== TRANSLATION =====
+// ===== TRANSLATION =====// ===== 完整繁體中文翻譯系統（支援靜態 + 動態內容）=====
+const ZH_DICT = {
+  // --- 頂部與環境選項 ---
+  '250 mL Borosilicate Vessel': '250 mL 硼矽酸鹽玻璃容器',
+  'Reaction Vessel & Telemetry Bench': '反應容器與遙測實驗台',
+  'Air (21% O₂)': '空氣 (21% O₂)',
+  'Pure O₂': '純氧 (O₂)',
+  'Inert CO₂': '惰性二氧化碳 (CO₂)',
+  'Dark / UV Shield': '黑暗 / 遮光環境',
+  '0 items': '0 項',
+  'tool': '器材',
+  'Idle — Ready': '待機中 — 準備就緒',
+  'Idle — Ready for Experiment': '待機中 — 準備開始實驗',
+  'STANDBY': '待機',
+  'ACTIVE': '進行中',
+  'EXOTHERMIC': '放熱',
+  'ENDOTHERMIC': '吸熱',
+  'PHYSICAL': '物理變化',
+  'EQUILIBRIUM': '平衡',
+  'OPTICAL': '光學',
+  'MIXED': '混合',
+  'BIO': '生物',
+  'ENZYME': '酵素',
+  'GENETICS': '遺傳',
+  'OPTICS': '光學',
+  'EM': '電磁',
+  'HV': '高壓',
+  'MECH': '力學',
+  'NUCLEAR': '核能',
+  'PHYS': '物理',
+  'WARM': '過溫',
+  'LETHAL': '劇毒致命',
+  'CRITICAL': '極度危險',
+  'Neutral': '中性 / 無',
+  'Spontaneous': '自發反應',
+  'Catalyzed': '催化反應',
+  'Reversible': '可逆反應',
+  'Oxidative': '氧化反應',
+  'Light-Driven': '光驅動',
+  'Metabolic': '代謝反應',
+
+  // --- 動作按鈕 ---
+  'Apply Torch / Heat': '加熱 / 點火',
+  'Torch: ON': '加熱：開啟',
+  'Stir / Agitate': '攪拌 / 搖晃',
+  'Microscope View': '顯微鏡檢視',
+  'Microscope: ON': '顯微鏡：開啟',
+  'Agitate Culture': '搖晃培養液',
+  'Pulse Beam': '脈衝光束',
+  'Beam: ON': '光束：開啟',
+  'Oscillate': '振盪',
+
+  // --- 快速預設選單 ---
+  '— Quick Demo Presets —': '— 快速示範實驗 —',
+  'Baking Soda + Vinegar (CO₂)': '小蘇打 + 醋（CO₂ 氣體）',
+  'Elephant Toothpaste (H₂O₂ + KI)': '大象牙膏（H₂O₂ + KI）',
+  'Cola & Mentos Geyser': '可樂 + 曼陀珠噴泉',
+  'Sodium + Water (Exothermic)': '鈉 + 水（劇烈放熱）',
+  'Blood Red Complex (FeCl₃ + KSCN)': '血紅色錯合物（FeCl₃ + KSCN）',
+  'Luminol Chemiluminescence': '魯米諾冷光反應',
+  'Elodea Photosynthesis': '水蘊草光合作用',
+  'Catalase Enzyme (Liver + H₂O₂)': '過氧化氫酶（雞肝 + H₂O₂）',
+  'Yeast Fermentation': '酵母菌發酵',
+  'Strawberry DNA Extraction': '草莓 DNA 萃取',
+  'Laser & Flint Prism': '雷射與火石玻璃稜鏡',
+  'Meissner Levitation (YBCO + LN₂)': '邁斯納磁浮（YBCO + 液態氮）',
+  'Ferrofluid Field Spikes': '鐵磁流體磁場尖刺',
+  'Tesla Coil + Xenon Tube': '特斯拉線圈 + 氙氣燈管',
+  'Static Balloon & Soda Can': '靜電氣球與鋁罐',
+  'Inclined Ramp & Marble': '斜面與鋼球運動',
+
+  // --- 化學材料 ---
+  'Water': '水',
+  'Sodium Metal': '金屬鈉',
+  'Hydrochloric Acid': '鹽酸',
+  'Sulfuric Acid': '硫酸',
+  'Sodium Hydroxide': '氫氧化鈉',
+  'Copper(II) Sulfate': '硫酸銅',
+  'Zinc Metal': '金屬鋅',
+  'Magnesium Ribbon': '鎂帶',
+  'Potassium Iodide': '碘化鉀',
+  'Lead(II) Nitrate': '硝酸鉛',
+  'Iron(III) Chloride': '氯化鐵',
+  'Potassium Thiocyanate': '硫氰酸鉀',
+  'Luminol Solution': '魯米諾溶液',
+  'Hydrogen Peroxide 30%': '30% 雙氧水（過氧化氫）',
+  'Phenolphthalein': '酚酞指示劑',
+  'Dry Ice (Solid CO₂)': '乾冰（固態 CO₂）',
+  'Baking Soda': '小蘇打',
+  'White Vinegar': '白醋',
+  'Household Peroxide 3%': '3% 家用雙氧水',
+  'Dish Soap': '洗碗精',
+  'Cola': '可樂',
+  'Mentos': '曼陀珠',
+  'Bleach': '漂白水',
+  'Ammonia': '氨水',
+  'Table Salt': '食鹽',
+  'Lemon Juice': '檸檬汁',
+  'Bunsen Torch': '本生燈 / 加熱槍',
+  'Glass Stirrer': '玻璃攪拌棒',
+  'Electrodes': '電極',
+  'UV Light': '紫外線燈',
+  'pH Strip': 'pH 試紙',
+  'Ice Bath': '冰浴',
+  'Pipette': '滴管',
+  'Mortar & Pestle': '研缽與杵',
+
+  // --- 生物材料 ---
+  'E. coli GFP': '大腸桿菌 (GFP 螢光)',
+  'Bioluminescent Algae': '發光藻類',
+  'Catalase Enzyme': '過氧化氫酶',
+  'Amylase Enzyme': '澱粉酶',
+  'Pepsin Enzyme': '胃蛋白酶',
+  'Nutrient Broth': '營養肉湯',
+  'Nutrient Agar': '營養瓊脂',
+  'Methylene Blue': '亞甲藍染色劑',
+  'Chlorophyll Extract': '葉綠素萃取液',
+  "Baker's Yeast": '烘焙酵母菌',
+  'Raw Potato': '生馬鈴薯',
+  'Strawberry Mash': '草莓泥',
+  'Elodea Plant': '水蘊草',
+  'Chicken Liver': '雞肝',
+  'Milk': '牛奶',
+  'Sugar (Sucrose)': '蔗糖',
+  'Rubbing Alcohol': '藥用異丙醇',
+  'Microscope': '顯微鏡',
+  'Incubator 37°C': '37°C 恆溫培養箱',
+  'Grow LED': '植物生長燈',
+  'UV Lamp': '紫外線燈',
+  'Water Bath': '水浴槽',
+
+  // --- 物理器材 ---
+  'Neodymium Magnet': '釹鐵硼強力磁鐵',
+  'YBCO Superconductor': 'YBCO 超導體',
+  'Liquid Nitrogen': '液態氮',
+  'Ferrofluid': '鐵磁流體',
+  'Copper Coil': '銅線圈',
+  'Flint Glass Prism': '火石玻璃稜鏡',
+  'Green Laser (532nm)': '綠光雷射 (532nm)',
+  'Tesla Coil': '特斯拉線圈',
+  'Xenon Tube': '氙氣放電管',
+  'Americium-241': '鋂-241 放射源',
+  'Lead Brick': '鉛磚（屏蔽）',
+  '9V Battery': '9V 電池',
+  'Copper Wire': '銅線',
+  'Iron Nail': '鐵釘',
+  'Glass of Water': '一杯水',
+  'Rubber Balloon': '橡膠氣球',
+  'Wool Cloth': '羊毛布',
+  'Soda Can': '鋁罐',
+  'Inclined Ramp': '斜面軌道',
+  'Steel Marble': '鋼球',
+  'LED Bulb': 'LED 燈泡',
+  'Multimeter': '三用電表',
+  'Geiger Counter': '蓋格計數器',
+  'Vacuum Pump': '真空幫浦',
+
+  // --- 常見提示與安全警告 ---
+  'No trials recorded yet.': '尚未記錄任何試驗。',
+  'Vessel is empty. Click or drag items from the left shelf.': '容器是空的。請從左側材料架點擊或拖曳項目加入。',
+  'Safe baseline conditions. Standard lab goggles recommended.': '安全的基準環境。建議配戴基本護目鏡。',
+  'No active reaction or physical law selected.': '尚未選擇反應或物理定律。',
+  'Add materials or apparatus from the shelf to observe live telemetry and governing principles.': '請從左側加入材料或器材，以觀察即時遙測數據與科學原理。',
+  'Vessel is empty. Add chemicals, biological samples, or physics apparatus to begin live simulation.': '容器是空的。請加入化學試劑、生物樣本或物理器材以開始模擬。',
+  'TOXIC GAS — Cl₂ RELEASE': '毒氣警報 — 釋放氯氣 (Cl₂)',
+  'EXTREME HAZARD: Lethal toxic chlorine gas (Cl₂) generation. Never mix bleach with acids.': '極度危險：產生致命的劇毒氯氣 (Cl₂)。嚴禁將漂白水與酸性物質混合。',
+  'TOXIC GAS — NH₂Cl': '毒氣警報 — 釋放氯胺 (NH₂Cl)',
+  'EXTREME HAZARD: Toxic chloramine vapor (NH₂Cl). Never mix bleach with ammonia.': '極度危險：產生劇毒氯胺氣體 (NH₂Cl)。嚴禁將漂白水與氨水混合。',
+  'Exothermic Reaction — H₂ Gas': '放熱反應 — 產生氫氣 (H₂)',
+  'Catalytic Decomposition': '催化分解反應',
+  'Acid-Base Effervescence': '酸鹼中和冒泡',
+  'Physical Degassing Geyser': '物理脫氣噴泉',
+  'Equilibrium Complex': '平衡錯合物反應',
+  'Chemiluminescence': '化學冷光反應',
+  'Active Mixture': '混合中',
+  'Photosynthesis Active': '光合作用進行中',
+  'Enzyme Inhibited': '酵素活性受抑制',
+  'Enzyme Denatured': '酵素已變性失活',
+  'Enzyme Catalysis': '酵素催化反應',
+  'Fermentation Active': '發酵作用進行中',
+  'Yeast Inactive': '酵母菌未活化 / 已死亡',
+  'DNA Extraction': 'DNA 萃取',
+  'Sample Ready': '樣本已就緒',
+  'Optical Refraction': '光學折射',
+  'Meissner Levitation (Cooled)': '邁斯納磁浮（已冷卻）',
+  'Requires LN₂ Cooling': '需要液態氮冷卻',
+  'Ferrofluid Spikes': '鐵磁流體尖刺',
+  'Plasma Discharge': '電漿放電',
+  'Rolling Kinematics': '斜面滾動運動學',
+  'Radiation Source': '游離輻射源',
+  'Apparatus Ready': '器材已就緒',
+  'Trial snapshot recorded.': '已記錄本次試驗數據快照。',
+  'Maximum 5 trials reached.': '已達最多 5 次試驗上限。',
+  'Record at least one trial first.': '請先記錄至少一筆試驗數據。',
+  'Trials CSV exported.': '已匯出試驗 CSV 檔案。',
+  'Data copied to clipboard.': '已複製數據到剪貼簿。'
+};
+
+// 儲存英文原文以利切換回 English
+const origTextMap = new WeakMap();
+
+function translateTextNode(node) {
+  if (!node || node.nodeType !== 3) return;
+  const raw = node.nodeValue;
+  if (!raw || !raw.trim()) return;
+
+  if (currentLang === 'zh') {
+    if (!origTextMap.has(node)) origTextMap.set(node, raw);
+    const trimmed = raw.trim();
+    if (ZH_DICT[trimmed]) {
+      node.nodeValue = raw.replace(trimmed, ZH_DICT[trimmed]);
+      return;
+    }
+    // 處理常見動態句型
+    if (/^\d+\s+items$/.test(trimmed)) {
+      node.nodeValue = raw.replace('items', '項');
+    } else if (trimmed.endsWith(' + Heat')) {
+      const base = trimmed.replace(' + Heat', '');
+      node.nodeValue = (ZH_DICT[base] || base) + ' + 加熱';
+    }
+  } else if (origTextMap.has(node)) {
+    node.nodeValue = origTextMap.get(node);
+  }
+}
+
+function translateDOM(root = document.body) {
+  const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, null);
+  let node;
+  while ((node = walker.nextNode())) {
+    translateTextNode(node);
+  }
+}
+
+// 監聽動態 DOM 變化（切換實驗室、更新分析結果、新增容器項目時自動翻譯）
+const i18nObserver = new MutationObserver(mutations => {
+  if (currentLang !== 'zh') return;
+  for (const m of mutations) {
+    if (m.type === 'childList') {
+      m.addedNodes.forEach(n => {
+        if (n.nodeType === 3) translateTextNode(n);
+        else if (n.nodeType === 1 && n.id !== 'simCanvas' && n.id !== 'graphCanvas') translateDOM(n);
+      });
+    } else if (m.type === 'characterData') {
+      translateTextNode(m.target);
+    }
+  }
+});
+
 function applyLang(lang) {
   currentLang = lang;
   document.getElementById('langToggleBtn').textContent = lang === 'en' ? '繁體中文' : 'English';
@@ -1876,88 +2123,19 @@ function applyLang(lang) {
     if (I18N[lang][k]) el.placeholder = I18N[lang][k];
   });
   document.getElementById('audioToggleBtn').textContent = state.audioOn ? I18N[lang].audio_on : I18N[lang].audio_off;
-}
 
-function updateLabActionLabels() {
-  const p = document.getElementById('primaryActionBtn');
-  const s = document.getElementById('secondaryActionBtn');
-  if (state.lab === 'chem') { p.textContent = state.primaryOn ? 'Torch: ON' : 'Apply Torch / Heat'; s.textContent = 'Stir / Agitate'; }
-  if (state.lab === 'bio') { p.textContent = state.primaryOn ? 'Microscope: ON' : 'Microscope View'; s.textContent = 'Agitate Culture'; }
-  if (state.lab === 'phys') { p.textContent = state.primaryOn ? 'Beam: ON' : 'Pulse Beam'; s.textContent = 'Oscillate'; }
-}
-
-// ===== EVENT WIRING =====
-document.querySelectorAll('.lab-tab').forEach(btn => {
-  btn.addEventListener('click', () => {
-    document.querySelectorAll('.lab-tab').forEach(b => b.classList.remove('active'));
-    btn.classList.add('active');
-    state.lab = btn.dataset.lab;
-    state.bench = [];
-    state.primaryOn = false;
-    updateLabActionLabels();
-    renderPresets(); renderShelf(); renderChamber(); evaluate();
-  });
-});
-document.querySelectorAll('.shelf-tab').forEach(btn => {
-  btn.addEventListener('click', () => {
-    document.querySelectorAll('.shelf-tab').forEach(b => b.classList.remove('active'));
-    btn.classList.add('active');
-    state.cat = btn.dataset.cat;
-    renderShelf();
-  });
-});
-document.querySelectorAll('.m-tab').forEach(btn => {
-  btn.addEventListener('click', () => {
-    document.querySelectorAll('.m-tab').forEach(b => b.classList.remove('active'));
-    document.querySelectorAll('.m-pane').forEach(p => p.classList.remove('active'));
-    btn.classList.add('active');
-    document.getElementById(`pane-${btn.dataset.mtab}`).classList.add('active');
-    if (btn.dataset.mtab === 'graph') resizeCanvases();
-  });
-});
-document.getElementById('shelfSearch').addEventListener('input', e => { state.search = e.target.value; renderShelf(); });
-document.getElementById('presetSelect').addEventListener('change', e => {
-  const p = PRESETS[state.lab][e.target.value];
-  if (!p || !p.items.length) return;
-  state.bench = [];
-  p.items.forEach(id => addToBench(id));
-  e.target.value = 0;
-});
-document.getElementById('copyDataBtn').addEventListener('click', copyData);
-document.getElementById('langToggleBtn').addEventListener('click', () => applyLang(currentLang === 'en' ? 'zh' : 'en'));
-document.getElementById('audioToggleBtn').addEventListener('click', () => {
-  state.audioOn = !state.audioOn;
-  document.getElementById('audioToggleBtn').textContent = state.audioOn ? I18N[currentLang].audio_on : I18N[currentLang].audio_off;
-});
-document.getElementById('primaryActionBtn').addEventListener('click', () => {
-  state.primaryOn = !state.primaryOn;
-  updateLabActionLabels();
+  // 重新渲染動態區域並套用全文翻譯
+  renderPresets();
+  renderShelf();
+  renderChamber();
   evaluate();
-});
-document.getElementById('secondaryActionBtn').addEventListener('click', () => { state.stirPulse = 1.0; playTone(440, 0.06); });
-document.getElementById('clearBenchBtn').addEventListener('click', () => { state.bench = []; state.particles = []; state.primaryOn = false; updateLabActionLabels(); renderChamber(); evaluate(); });
-document.getElementById('clearLogBtn').addEventListener('click', () => { state.logs = []; document.getElementById('logList').innerHTML = ''; });
-document.getElementById('envTemp').addEventListener('input', e => { state.envTemp = Number(e.target.value); document.getElementById('envTempVal').textContent = `${state.envTemp} °C`; evaluate(); });
-document.getElementById('envParam2').addEventListener('input', e => { state.envParam2 = Number(e.target.value); document.getElementById('envParam2Val').textContent = `${(state.envParam2 / 10).toFixed(1)} atm`; evaluate(); });
+  translateDOM(document.body);
+}
 
-const wrap = document.getElementById('canvasWrap');
-wrap.addEventListener('dragover', e => { e.preventDefault(); wrap.classList.add('drag-over'); });
-wrap.addEventListener('dragleave', () => wrap.classList.remove('drag-over'));
-wrap.addEventListener('drop', e => {
-  e.preventDefault();
-  wrap.classList.remove('drag-over');
-  const id = e.dataTransfer.getData('text/plain');
-  if (id) addToBench(id);
-});
-
-document.getElementById('btnRecordTrial').addEventListener('click', recordTrial);
-document.getElementById('btnClearTrials').addEventListener('click', () => { state.trials = []; renderTrials(); });
-document.getElementById('btnExportCsv').addEventListener('click', exportCsv);
-document.getElementById('btnPrintReport').addEventListener('click', printReport);
-
-// ===== INIT =====
+// 啟動監聽器
 window.addEventListener('load', () => {
-  document.getElementById('repDate').value = new Date().toISOString().split('T')[0];
+  i18nObserver.observe(document.body, { childList: true, subtree: true, characterData: true });
+});
   resizeCanvases();
   renderPresets();
   renderShelf();
