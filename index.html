@@ -1415,6 +1415,13 @@ function evaluate() {
       }
       status = 'Active Mixture'; tag = 'MIXED'; rate = 0.5; effect = 'bubbles';
     }
+    else if (hasId('dry_ice')) {
+      eq = 'CO₂(s) → CO₂(g)↑ (Sublimation)';
+      obs = 'Dry ice sublimates directly from solid to CO₂ gas at −78.5°C without melting into a liquid.';
+      hazard = 4; hazardReason = 'Cryogenic frostbite hazard (−78.5°C); CO₂ gas displaces oxygen in enclosed spaces.';
+      status = 'Sublimation'; tag = 'PHYSICAL'; enthalpy = '+25.2 kJ/mol'; spont = 'Spontaneous';
+      tDelta = -12; rate = 8.0; effect = 'bubbles';
+    }
     if (state.primaryOn) { status += ' + Heat'; }
   }
   else if (state.lab === 'bio') {
@@ -1696,7 +1703,73 @@ function drawVessel(w, h, t) {
   // 2. 固體 (g) 繪製於燒杯底部
   if (solids.length > 0) {
     ctx.save();
+   // 2. 固體 (g) 繪製於燒杯底部（支援熔化與昇華相變化）
+  if (solids.length > 0) {
+    ctx.save();
     solids.forEach((s, idx) => {
+      const count = Math.min(8, Math.max(2, Math.round(s.amount / 3)));
+
+      // 判斷相變化狀態
+      const isDryIceSubliming = (s.id === 'dry_ice' && state.temp > -78.5);
+      const isNaMelted = (s.id === 'Na' && state.temp >= 97.8);
+      const isSugarMelted = (s.id === 'sugar' && state.temp >= 160);
+      const isMelted = isNaMelted || isSugarMelted;
+
+      // 依材料與相態決定顏色
+      let fill = '#94a3b8';
+      if (['baking_soda', 'salt', 'sugar', 'dry_ice', 'mentos'].includes(s.id)) fill = '#f8fafc';
+      else if (s.id === 'potato') fill = '#eab308';
+      else if (s.id === 'liver') fill = '#991b1b';
+      else if (s.id === 'strawberry') fill = '#e11d48';
+      else if (s.id === 'elodea') fill = '#15803d';
+      else if (s.id === 'yeast_bio') fill = '#d97706';
+
+      if (isNaMelted) fill = '#cbd5e1';      // 熔融銀色金屬液滴
+      if (isSugarMelted) fill = '#d97706';   // 熔化焦糖色糖漿
+
+      ctx.fillStyle = fill;
+      ctx.strokeStyle = 'rgba(15, 23, 42, 0.45)';
+      ctx.lineWidth = 1;
+
+      for (let k = 0; k < count; k++) {
+        const seed = (idx + 1) * 13 + k * 7;
+        const ox = ((seed * 29) % Math.max(20, Math.floor(vesselW - 44))) + 22;
+        const oy = ((seed * 11) % 14) + 6;
+        const px = vx + ox;
+        const py = bottomY - oy;
+
+        if (isMelted) {
+          // 熔化：畫成貼在杯底的扁平液滴（熔池）
+          ctx.beginPath();
+          ctx.ellipse(px, bottomY - 4, 10, 4, 0, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.stroke();
+        } else if (isDryIceSubliming) {
+          // 乾冰昇華：隨溫度升高逐漸縮小並變半透明
+          const shrink = Math.max(0.3, 1 - Math.min(0.65, (state.temp + 20) / 140));
+          ctx.globalAlpha = 0.75;
+          ctx.beginPath();
+          ctx.roundRect(px - 6 * shrink, py - 5 * shrink, 12 * shrink, 9 * shrink, 2);
+          ctx.fill();
+          ctx.stroke();
+          ctx.globalAlpha = 1;
+        } else if (['baking_soda', 'salt', 'sugar', 'yeast_bio'].includes(s.id)) {
+          // 粉末 / 結晶顆粒
+          ctx.beginPath();
+          ctx.arc(px, py, 3.5, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.stroke();
+        } else {
+          // 一般固體塊狀 / 切片
+          ctx.beginPath();
+          ctx.roundRect(px - 6, py - 5, 12, 9, 2);
+          ctx.fill();
+          ctx.stroke();
+        }
+      }
+    });
+    ctx.restore();
+  }
       const count = Math.min(8, Math.max(2, Math.round(s.amount / 3)));
       // 依材料 ID 給予不同固體外觀顏色
       let fill = '#94a3b8'; // 預設金屬/礦物灰
