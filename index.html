@@ -1314,7 +1314,7 @@ window.setAmt = (i, v) => { state.bench[i].amount = Number(v); renderChamber(); 
 window.setMol = (i, v) => { state.bench[i].molarity = Math.max(0.1, Number(v) || 1); evaluate(); };
 window.removeBench = (i) => { state.bench.splice(i, 1); renderChamber(); evaluate(); };
 
-// ===== SCIENTIFIC EVALUATOR =====
+// ===== SCIENTIFIC EVALUATOR (CORRECTED SCIENCE & HAZARD RATINGS) =====
 function evaluate() {
   let eq = 'No active reaction or physical law selected.';
   let obs = 'Add materials or apparatus from the shelf to observe live telemetry and governing principles.';
@@ -1334,71 +1334,124 @@ function evaluate() {
   if (phItems.length) ph = phItems.reduce((a, b) => a + b.ph, 0) / phItems.length;
 
   if (state.lab === 'chem') {
-    if (hasId('Na') && hasId('H2O')) {
+    // 1. CRITICAL SAFETY: Bleach + Acid (Toxic Chlorine Gas)
+    if (hasId('bleach') && (hasId('HCl') || hasId('vinegar') || hasId('H2SO4') || hasId('lemon'))) {
+      eq = 'NaClO(aq) + 2HCl(aq) → NaCl(aq) + H₂O(l) + Cl₂(g)↑';
+      obs = 'DANGER: Mixing bleach with acid releases toxic yellow-green chlorine gas (Cl₂). Evacuate and ventilate immediately.';
+      hazard = 10; hazardReason = 'EXTREME HAZARD: Lethal toxic chlorine gas (Cl₂) generation. Never mix bleach with acids.';
+      status = 'TOXIC GAS — Cl₂ RELEASE'; tag = 'LETHAL'; enthalpy = '-45 kJ/mol'; spont = 'Spontaneous';
+      tDelta = 6; rate = 22.0; ph = 3.5; effect = 'bubbles'; liquidCol = 'rgba(132, 204, 22, 0.35)';
+    }
+    // 2. CRITICAL SAFETY: Bleach + Ammonia (Toxic Chloramine Gas)
+    else if (hasId('bleach') && hasId('ammonia')) {
+      eq = 'NaClO(aq) + NH₃(aq) → NaOH(aq) + NH₂Cl(g)↑';
+      obs = 'DANGER: Mixing bleach with ammonia produces toxic chloramine vapor (NH₂Cl), causing severe respiratory damage.';
+      hazard = 9; hazardReason = 'EXTREME HAZARD: Toxic chloramine gas (NH₂Cl). Never mix bleach with ammonia.';
+      status = 'TOXIC GAS — NH₂Cl'; tag = 'CRITICAL'; enthalpy = '-32 kJ/mol'; spont = 'Spontaneous';
+      tDelta = 4; rate = 14.0; ph = 11.8; effect = 'bubbles'; liquidCol = 'rgba(202, 138, 4, 0.25)';
+    }
+    // 3. Sodium + Water
+    else if (hasId('Na') && hasId('H2O')) {
       eq = '2Na(s) + 2H₂O(l) → 2NaOH(aq) + H₂(g)↑ + Heat';
-      obs = 'Rapid exothermic reaction. Sodium reacts with water to produce alkaline NaOH and flammable H₂ gas.';
-      hazard = 8; hazardReason = 'Flammable H₂ gas, caustic NaOH solution, and violent exothermic heat.';
-      status = 'Exothermic Reaction — H₂ Gas'; tag = 'ACTIVE'; enthalpy = '-368 kJ/mol'; spont = 'Spontaneous';
+      obs = 'Violent exothermic reaction producing caustic NaOH and flammable H₂ gas. Phenolphthalein turns pink in basic solution.';
+      hazard = 8; hazardReason = 'Flammable H₂ gas, violent exothermic heat, and corrosive NaOH splash hazard.';
+      status = 'Exothermic Reaction — H₂ Gas'; tag = 'ACTIVE'; enthalpy = '-368 kJ/mol (per 2 mol Na)'; spont = 'Spontaneous';
       tDelta = 42; rate = 18.5; ph = 13.2; effect = 'sparks'; liquidCol = hasId('PHTH') ? 'rgba(190, 24, 93, 0.32)' : 'rgba(148, 163, 184, 0.25)';
-    } else if (hasId('H2O2_30') && hasId('KI')) {
-      eq = '2H₂O₂(aq) —[I⁻]→ 2H₂O(l) + O₂(g)↑ + Heat';
-      obs = 'Catalytic decomposition (Elephant Toothpaste). Iodide ions lower activation energy, releasing O₂ foam and steam.';
-      hazard = 6; hazardReason = '30% H₂O₂ is corrosive/oxidizer; hot steam eruption.';
-      status = 'Catalytic Decomposition'; tag = 'EXOTHERMIC'; enthalpy = '-196 kJ/mol'; spont = 'Catalyzed';
+    }
+    // 4. Elephant Toothpaste (30% H2O2 + KI)
+    else if (hasId('H2O2_30') && hasId('KI')) {
+      eq = '2H₂O₂(aq) —[I⁻ catalyst]→ 2H₂O(l) + O₂(g)↑ + Heat';
+      obs = 'Iodide ions catalyze rapid decomposition of 30% H₂O₂ (via IO⁻ intermediate), releasing hot steam and oxygen foam.';
+      hazard = 7; hazardReason = '30% H₂O₂ is a strong oxidizer/corrosive; rapid hot steam eruption hazard.';
+      status = 'Catalytic Decomposition'; tag = 'EXOTHERMIC'; enthalpy = '-196 kJ/mol (per 2 mol H₂O₂)'; spont = 'Catalyzed';
       tDelta = 34; rate = 24.0; effect = 'foam'; liquidCol = 'rgba(202, 138, 4, 0.22)';
-    } else if (hasId('baking_soda') && hasId('vinegar')) {
+    }
+    // 5. Baking Soda + Vinegar
+    else if (hasId('baking_soda') && hasId('vinegar')) {
       eq = 'NaHCO₃(s) + CH₃COOH(aq) → CH₃COONa(aq) + H₂O(l) + CO₂(g)↑';
-      obs = 'Endothermic acid-base reaction releasing steady carbon dioxide bubbles.';
-      hazard = 2; hazardReason = 'Low risk classroom demonstration.';
-      status = 'Acid-Base Effervescence'; tag = 'ENDOTHERMIC'; enthalpy = '+28 kJ/mol'; spont = 'Spontaneous';
-      tDelta = -4.5; rate = 12.2; ph = 6.2; effect = hasId('dish_soap') ? 'foam' : 'bubbles'; liquidCol = 'rgba(59, 130, 246, 0.16)';
-    } else if (hasId('cola') && hasId('mentos')) {
-      eq = 'CO₂(aq) —[Nucleation]→ CO₂(g)↑';
-      obs = 'Porous Mentos surfaces accelerate CO₂ nucleation into a physical geyser.';
-      hazard = 2; hazardReason = 'Safe physical reaction; splash hazard.';
+      obs = 'Endothermic acid-base reaction absorbs heat from the surroundings (temperature drops) while releasing CO₂ gas.';
+      hazard = 2; hazardReason = 'Low-risk classroom demonstration. Eye protection still recommended.';
+      status = 'Acid-Base Effervescence'; tag = 'ENDOTHERMIC'; enthalpy = '+28 kJ/mol (endothermic)'; spont = 'Spontaneous';
+      tDelta = -4.5; rate = 12.2; ph = 5.2; effect = hasId('dish_soap') ? 'foam' : 'bubbles'; liquidCol = 'rgba(59, 130, 246, 0.16)';
+    }
+    // 6. Cola + Mentos
+    else if (hasId('cola') && hasId('mentos')) {
+      eq = 'CO₂(aq) —[Nucleation sites]→ CO₂(g)↑';
+      obs = 'Physical degassing: microscopic pores on Mentos lower the barrier for CO₂ bubble nucleation, causing a rapid geyser.';
+      hazard = 2; hazardReason = 'Safe physical reaction; sticky splash hazard.';
       status = 'Physical Degassing Geyser'; tag = 'PHYSICAL'; enthalpy = '0.0 kJ/mol'; spont = 'Spontaneous';
       rate = 28.0; ph = 2.6; effect = 'geyser'; liquidCol = 'rgba(120, 53, 15, 0.35)';
-    } else if (hasId('FeCl3') && hasId('KSCN')) {
+    }
+    // 7. FeCl3 + KSCN
+    else if (hasId('FeCl3') && hasId('KSCN')) {
       eq = 'Fe³⁺(aq) + SCN⁻(aq) ⇌ [Fe(SCN)]²⁺(aq)';
-      obs = 'Reversible ligand-binding equilibrium forming a deep red iron thiocyanate complex.';
+      obs = 'Reversible ligand-binding equilibrium forming a deep blood-red iron(III) thiocyanate complex.';
       hazard = 4; hazardReason = 'Ferric chloride is corrosive and stains skin/clothing.';
       status = 'Equilibrium Complex'; tag = 'EQUILIBRIUM'; enthalpy = '-12 kJ/mol'; spont = 'Reversible';
       tDelta = 1.0; rate = 1.2; ph = 3.1; liquidCol = 'rgba(185, 28, 28, 0.45)';
-    } else if (hasId('Luminol') && (hasId('h2o2_3') || hasId('H2O2_30'))) {
+    }
+    // 8. Luminol
+    else if (hasId('Luminol') && (hasId('h2o2_3') || hasId('H2O2_30'))) {
       eq = 'Luminol + H₂O₂ —[Ox]→ 3-APA* → 3-APA + hν (425 nm)';
-      obs = 'Chemiluminescence: excited-state molecules relax by emitting visible blue light.';
+      obs = 'Chemiluminescence: excited-state 3-aminophthalate relaxes to ground state by emitting visible blue light.';
       hazard = 4; hazardReason = 'Oxidizers and alkaline solutions require goggles and gloves.';
       status = 'Chemiluminescence'; tag = 'OPTICAL'; enthalpy = '-290 kJ/mol'; spont = 'Oxidative';
       rate = 3.4; ph = 10.5; effect = 'bubbles'; liquidCol = 'rgba(30, 64, 175, 0.38)';
-    } else if (state.bench.length) {
+    }
+    // 9. General Mixture with accurate hazard detection
+    else if (state.bench.length) {
       eq = state.bench.map(b => b.sym).join(' + ') + ' → Mixture';
-      obs = 'Materials are mixed. Combine an acid/base, oxidizer, or apply heat to trigger a measurable reaction.';
-      hazard = state.bench.some(b => ['H2SO4','bleach','NaOH'].includes(b.id)) ? 7 : 2;
-      hazardReason = hazard >= 7 ? 'Contains strong acid, base, or oxidizer.' : 'Low-risk mixture under ambient conditions.';
+      obs = 'Materials are mixed. Combine compatible reactants or apply heat to trigger a reaction.';
+      if (state.bench.some(b => ['H2SO4','HCl','NaOH','bleach','H2O2_30','PbNO3'].includes(b.id))) {
+        hazard = 7;
+        hazardReason = 'Contains strong acid, strong base, strong oxidizer, or toxic heavy metal salt (Pb²⁺).';
+      } else {
+        hazard = 2;
+        hazardReason = 'Low-risk mixture under ambient conditions.';
+      }
       status = 'Active Mixture'; tag = 'MIXED'; rate = 0.5; effect = 'bubbles';
     }
     if (state.primaryOn) { tDelta += 25; status += ' + Heat'; }
   }
   else if (state.lab === 'bio') {
+    const effTemp = state.envTemp;
     if (hasId('elodea') && (hasId('grow_led') || state.primaryOn)) {
-      eq = '6CO₂ + 6H₂O —[Light]→ C₆H₁₂O₆ + 6O₂↑';
-      obs = 'Photosynthesis active. Oxygen micro-bubbles rise from the Elodea leaf under illumination.';
-      hazard = 1; status = 'Photosynthesis Active'; tag = 'BIO'; enthalpy = '+2803 kJ/mol'; spont = 'Light-Driven';
-      rate = 8.4; effect = 'bubbles'; liquidCol = 'rgba(21, 128, 61, 0.22)';
+      const active = effTemp >= 5 && effTemp <= 42;
+      eq = '6CO₂ + 6H₂O —[Light, Chlorophyll]→ C₆H₁₂O₆ + 6O₂↑';
+      obs = active
+        ? 'Photosynthesis active. Oxygen bubbles rise from the Elodea leaf under illumination.'
+        : `Photosynthesis inhibited: temperature (${effTemp}°C) is outside optimal enzyme range (5–42°C).`;
+      hazard = 1; status = active ? 'Photosynthesis Active' : 'Enzyme Inhibited'; tag = 'BIO';
+      enthalpy = '+2803 kJ/mol (per mol glucose)'; spont = 'Light-Driven';
+      rate = active ? 8.4 * Math.max(0.2, 1 - Math.abs(effTemp - 25) / 25) : 0.0;
+      effect = active ? 'bubbles' : 'none'; liquidCol = 'rgba(21, 128, 61, 0.22)';
     } else if ((hasId('liver') || hasId('potato') || hasId('catalase')) && hasId('h2o2_3')) {
+      const denatured = effTemp >= 60;
       eq = '2H₂O₂ —[Catalase]→ 2H₂O + O₂↑';
-      obs = 'Catalase enzyme rapidly decomposes hydrogen peroxide into water and oxygen foam.';
-      hazard = 2; status = 'Enzyme Catalysis'; tag = 'ENZYME'; enthalpy = '-196 kJ/mol'; spont = 'Catalyzed';
-      tDelta = 5.5; rate = 15.8; effect = 'foam'; liquidCol = 'rgba(180, 83, 9, 0.20)';
+      obs = denatured
+        ? `Catalase DENATURED at ${effTemp}°C! High heat permanently unfolded the enzyme active site, stopping O₂ production.`
+        : 'Catalase enzyme rapidly decomposes hydrogen peroxide into water and oxygen foam (optimal ~37°C).';
+      hazard = 2; status = denatured ? 'Enzyme Denatured' : 'Enzyme Catalysis'; tag = 'ENZYME';
+      enthalpy = '-196 kJ/mol (per 2 mol H₂O₂)'; spont = 'Catalyzed';
+      tDelta = denatured ? 0 : 5.5;
+      rate = denatured ? 0.0 : 15.8 * Math.max(0.15, 1 - Math.abs(effTemp - 37) / 40);
+      effect = denatured ? 'none' : 'foam'; liquidCol = 'rgba(180, 83, 9, 0.20)';
     } else if (hasId('yeast_bio') && hasId('sugar')) {
+      const alive = effTemp >= 10 && effTemp <= 50;
       eq = 'C₆H₁₂O₆ —[Yeast]→ 2C₂H₅OH + 2CO₂↑ + 2 ATP';
-      obs = 'Anaerobic fermentation converts sucrose into ethanol and carbon dioxide bubbles.';
-      hazard = 1; status = 'Fermentation Active'; tag = 'BIO'; enthalpy = '-70 kJ/mol'; spont = 'Metabolic';
-      tDelta = 2.0; rate = 6.5; effect = 'bubbles';
+      obs = alive
+        ? 'Anaerobic fermentation converts sucrose/glucose into ethanol and CO₂ bubbles (optimal ~30–37°C).'
+        : `Yeast inactive or killed at ${effTemp}°C. Fermentation ceases outside 10–50°C.`;
+      hazard = 1; status = alive ? 'Fermentation Active' : 'Yeast Inactive'; tag = 'BIO';
+      enthalpy = '-72 kJ/mol (approx.)'; spont = 'Metabolic';
+      tDelta = alive ? 2.0 : 0;
+      rate = alive ? 6.5 * Math.max(0.2, 1 - Math.abs(effTemp - 35) / 28) : 0.0;
+      effect = alive ? 'bubbles' : 'none';
     } else if (hasId('strawberry') && hasId('alcohol')) {
-      eq = 'Cell Lysis (Soap) → DNA Precipitation (Ethanol)';
+      eq = 'Cell Lysis (Soap) → DNA Precipitation (Cold Ethanol/IPA)';
       obs = 'Detergent disrupts lipid membranes while cold alcohol precipitates visible white DNA strands.';
-      hazard = 2; status = 'DNA Extraction'; tag = 'GENETICS'; rate = 2.5;
+      hazard = 3; hazardReason = 'Rubbing alcohol (IPA) is flammable; keep away from heat and flames.';
+      status = 'DNA Extraction'; tag = 'GENETICS'; rate = 2.5;
     } else if (state.bench.length) {
       eq = 'Biological Sample Prepared';
       obs = state.primaryOn ? 'Microscope view enabled: inspect cellular boundaries and nuclei.' : 'Click Microscope View below the canvas to inspect cells.';
@@ -1408,36 +1461,50 @@ function evaluate() {
   else if (state.lab === 'phys') {
     if (hasId('laser') && hasId('prism')) {
       eq = 'n₁ sin(θ₁) = n₂ sin(θ₂) (Snell’s Law)';
-      obs = 'Flint glass prism refracts and disperses the beam into its constituent wavelengths.';
-      hazard = 2; hazardReason = 'Do not shine laser beams directly into eyes.';
-      status = 'Optical Dispersion'; tag = 'OPTICS'; rate = 3.0; effect = 'prism';
+      obs = 'A monochromatic 532 nm green laser refracts (bends) at both air-glass interfaces. Note: full rainbow dispersion requires polychromatic white light.';
+      hazard = 2; hazardReason = 'Laser hazard: never aim laser beams directly into eyes.';
+      status = 'Optical Refraction'; tag = 'OPTICS'; rate = 3.0; effect = 'prism';
     } else if (hasId('supercond') && hasId('neomag')) {
-      eq = 'B = 0 inside SC (Meissner Effect, T < Tc)';
-      obs = 'Magnetic flux pinning levitates the neodymium magnet steadily above the cooled superconductor.';
-      hazard = 3; status = 'Meissner Levitation'; tag = 'EM'; tDelta = hasId('LN2') ? -18 : 0; rate = 9.5; effect = 'levitate';
+      if (hasId('LN2')) {
+        eq = 'B = 0 inside SC (Meissner Effect, T < Tc ≈ 92 K)';
+        obs = 'Liquid nitrogen cools YBCO below its critical temperature (Tc ≈ −181°C), enabling quantum flux pinning and stable levitation.';
+        hazard = 6; hazardReason = 'CRYOGENIC HAZARD: Liquid nitrogen (−196°C) causes severe frostbite and displaces oxygen in enclosed spaces.';
+        status = 'Meissner Levitation (Cooled)'; tag = 'EM'; tDelta = -18; rate = 9.5; effect = 'levitate';
+      } else {
+        eq = 'T > Tc (No Superconductivity at Room Temp)';
+        obs = 'Room temperature exceeds YBCO critical temperature (92 K / −181°C). Add Liquid Nitrogen (LN₂) to trigger Meissner levitation.';
+        hazard = 2; hazardReason = 'Strong neodymium magnet pinch hazard.';
+        status = 'Requires LN₂ Cooling'; tag = 'WARM'; tDelta = 0; rate = 0; effect = 'none';
+      }
     } else if (hasId('ferrofluid') && hasId('neomag')) {
-      eq = 'Rosensweig Instability: F_mag > γ + ρg';
-      obs = 'Magnetic nanoparticles align along field lines forming spiked peaks.';
-      hazard = 2; status = 'Ferrofluid Spikes'; tag = 'EM'; rate = 5.4; effect = 'ferro';
+      eq = 'Rosensweig Instability: Magnetic force > Surface tension + Gravity';
+      obs = 'Magnetic nanoparticles align along magnetic field lines, forming dynamic spiked peaks.';
+      hazard = 2; hazardReason = 'Stains skin/fabric; keep magnet pinch distance safe.';
+      status = 'Ferrofluid Spikes'; tag = 'EM'; rate = 5.4; effect = 'ferro';
     } else if (hasId('tesla')) {
       eq = 'V₂ / V₁ ≈ N₂ / N₁ (Resonant Transformer)';
-      obs = 'High-frequency discharge ionizes air and excites nearby xenon gas tubes.';
-      hazard = 6; hazardReason = 'High-voltage arc and ozone production.';
+      obs = 'High-frequency high-voltage discharge ionizes air and excites nearby xenon gas tubes.';
+      hazard = 6; hazardReason = 'High-voltage arc, RF interference, and ozone production.';
       status = 'Plasma Discharge'; tag = 'HV'; tDelta = 4.0; rate = 15.0; effect = 'tesla';
     } else if (hasId('ramp') && hasId('marble')) {
       const ang = (state.envParam2 / 50) * 45 + 10;
-      const a = (9.81 * Math.sin(ang * Math.PI / 180)).toFixed(2);
-      eq = `a = g·sin(${ang.toFixed(0)}°) = ${a} m/s²`;
-      obs = `Steel marble accelerates down the inclined ramp at ${a} m/s². Adjust Angle slider to collect trials.`;
-      hazard = 1; status = 'Inclined Kinematics'; tag = 'MECH'; rate = parseFloat(a); effect = 'ramp';
+      const a = ((5 / 7) * 9.81 * Math.sin(ang * Math.PI / 180)).toFixed(2);
+      eq = `a = (5/7)·g·sin(${ang.toFixed(0)}°) = ${a} m/s²`;
+      obs = `Solid steel sphere rolling without slipping accelerates at ${a} m/s² (accounting for rotational inertia I = 2/5 mr²).`;
+      hazard = 1; status = 'Rolling Kinematics'; tag = 'MECH'; rate = parseFloat(a); effect = 'ramp';
     } else if (hasId('am241')) {
-      hazard = 7; hazardReason = 'Ionizing radiation source (alpha/gamma). Keep shielded with lead brick.';
-      eq = '²⁴¹Am → ²³⁷Np + α (5.49 MeV)';
-      obs = hasId('lead_brick') ? 'Lead shielding substantially attenuates detected counts per minute.' : 'Geiger counter detects elevated ionizing radiation counts.';
+      hazard = hasId('lead_brick') ? 4 : 7;
+      hazardReason = hasId('lead_brick')
+        ? 'Lead shielding attenuates low-energy gamma rays; α particles are stopped easily by air/paper.'
+        : 'Ionizing radiation source (α / low-energy γ). Never ingest or inhale; maintain safe distance.';
+      eq = '²⁴¹Am → ²³⁷Np + α (5.49 MeV) + γ (59.5 keV)';
+      obs = hasId('lead_brick')
+        ? 'Shielding reduces detected gamma counts per minute.'
+        : 'Geiger counter detects elevated ionizing radiation counts.';
       status = 'Radiation Source'; tag = 'NUCLEAR'; rate = hasId('lead_brick') ? 1.8 : 14.0;
     } else if (state.bench.length) {
       eq = 'Physics Apparatus Mounted';
-      obs = 'Combine compatible items (e.g., Laser + Prism, Ramp + Marble, Ferrofluid + Magnet).';
+      obs = 'Combine compatible items (e.g., Laser + Prism, YBCO + Magnet + LN₂, Ramp + Marble).';
       status = 'Apparatus Ready'; tag = 'PHYS';
     }
   }
@@ -1471,8 +1538,6 @@ function evaluate() {
   hStars.textContent = '★'.repeat(hazard) + '☆'.repeat(10 - hazard);
   document.getElementById('hazardReason').textContent = hazardReason;
 }
-
-// ===== CANVAS SIMULATION =====
 const simCanvas = document.getElementById('simCanvas');
 const ctx = simCanvas.getContext('2d');
 const graphCanvas = document.getElementById('graphCanvas');
