@@ -1830,8 +1830,9 @@ let lastGraphTick = 0;
 function loop(ts) {
   state.simTime = ts / 1000;
   state.stirPulse *= 0.96;
-  if (state.lab === 'chem' && state.primaryOn) {
-  // 開啟本生燈時每秒升溫約 15°C，上限 350°C（若有水且達 100°C 可維持沸點）
+  const isHeating = (state.lab === 'chem' && state.primaryOn) || (state.lab === 'bio' && hasId('water_bath'));
+if (isHeating) {
+  // 若有水則維持 100°C 沸點，否則最高可加熱至 350°C（可觀察蔗糖在 160°C 熔化焦糖化）
   const maxTemp = hasId('H2O') ? 100.0 : 350.0;
   state.temp = Math.min(maxTemp, state.temp + 0.25);
 } else {
