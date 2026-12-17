@@ -1306,7 +1306,9 @@ function renderChamber() {
         <button class="btn" style="padding:1px 6px;" onclick="adjAmt(${i}, 5)">+</button>
         <span style="min-width:38px; text-align:right; font-family:var(--font-mono);">${b.amount}${b.unit}</span>
       </div>
-      ${b.unit !== 'x' ? `<input class="molar-input" type="number" step="0.1" min="0.1" max="18" value="${b.molarity}" title="Molarity (M)" onchange="setMol(${i}, this.value)">` : `<span style="font-size:10px; color:var(--text-muted);">tool</span>`}
+     ${b.unit === 'mL'
+        ? `<input class="molar-input" type="number" step="0.1" min="0.1" max="18" value="${b.molarity}" title="Molarity (M)" onchange="setMol(${i}, this.value)">`
+        : `<span style="font-size:10px; color:var(--text-muted);">${b.unit === 'g' ? (currentLang === 'zh' ? '固體' : 'solid') : (currentLang === 'zh' ? '器材' : 'tool')}</span>`}
       <button class="btn btn-danger" style="padding:1px 6px;" onclick="removeBench(${i})">×</button>
     </div>
   `).join('');
@@ -1665,8 +1667,14 @@ function drawVessel(w, h, t) {
     }
   }
 
-  // Standard Borosilicate Beaker
-  const liqH = state.bench.length === 0 ? 0 : Math.min(vesselH - 22, 46 + state.bench.length * 16);
+ // Standard Borosilicate Beaker (Distinguish Liquids vs Solids)
+  const liquids = state.bench.filter(b => b.unit === 'mL');
+  const solids = state.bench.filter(b => b.unit === 'g');
+
+  // 1. 只有液體 (mL) 才會產生水位
+  const totalVol = liquids.reduce((sum, b) => sum + b.amount, 0);
+  const liqH = liquids.length === 0 ? 0 : Math.min(vesselH - 22, 34 + totalVol * 0.65);
+
   if (liqH > 0) {
     ctx.save();
     ctx.beginPath();
@@ -1682,6 +1690,50 @@ function drawVessel(w, h, t) {
       else ctx.lineTo(x, bottomY - liqH + wave);
     }
     ctx.stroke();
+    ctx.restore();
+  }
+
+  // 2. 固體 (g) 繪製於燒杯底部
+  if (solids.length > 0) {
+    ctx.save();
+    solids.forEach((s, idx) => {
+      const count = Math.min(8, Math.max(2, Math.round(s.amount / 3)));
+      // 依材料 ID 給予不同固體外觀顏色
+      let fill = '#94a3b8'; // 預設金屬/礦物灰
+      if (['baking_soda', 'salt', 'sugar', 'dry_ice', 'mentos'].includes(s.id)) fill = '#f8fafc';
+      else if (s.id === 'potato') fill = '#eab308';
+      else if (s.id === 'liver') fill = '#991b1b';
+      else if (s.id === 'strawberry') fill = '#e11d48';
+      else if (s.id === 'elodea') fill = '#15803d';
+      else if (s.id === 'yeast_bio') fill = '#d97706';
+
+      ctx.fillStyle = fill;
+      ctx.strokeStyle = 'rgba(15, 23, 42, 0.45)';
+      ctx.lineWidth = 1;
+
+      for (let k = 0; k < count; k++) {
+        // 利用固定偏移量讓固體穩定待在杯底，不會亂跳
+        const seed = (idx + 1) * 13 + k * 7;
+        const ox = ((seed * 29) % Math.max(20, Math.floor(vesselW - 44))) + 22;
+        const oy = ((seed * 11) % 14) + 6;
+        const px = vx + ox;
+        const py = bottomY - oy;
+
+        if (['baking_soda', 'salt', 'sugar', 'yeast_bio'].includes(s.id)) {
+          // 粉末 / 結晶顆粒
+          ctx.beginPath();
+          ctx.arc(px, py, 3.5, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.stroke();
+        } else {
+          // 塊狀 / 金屬 / 生物切片
+          ctx.beginPath();
+          ctx.roundRect(px - 6, py - 5, 12, 9, 2);
+          ctx.fill();
+          ctx.stroke();
+        }
+      }
+    });
     ctx.restore();
   }
 
@@ -1874,6 +1926,7 @@ const ZH_DICT = {
   'Dark / UV Shield': '黑暗 / 遮光環境',
   '0 items': '0 項',
   'tool': '器材',
+  'solid': '固體',
   'Idle — Ready': '待機中 — 準備就緒',
   'Idle — Ready for Experiment': '待機中 — 準備開始實驗',
   'STANDBY': '待機',
