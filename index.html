@@ -1402,6 +1402,14 @@ function evaluate() {
       status = 'Chemiluminescence'; tag = 'OPTICAL'; enthalpy = '-290 kJ/mol'; spont = 'Oxidative';
       rate = 3.4; ph = 10.5; effect = 'bubbles'; liquidCol = 'rgba(30, 64, 175, 0.38)';
     }
+// 8.5 Dry Ice Sublimation（必須放在 General Mixture 之前）
+    else if (hasId('dry_ice')) {
+      eq = 'CO₂(s) → CO₂(g)↑ (Sublimation)';
+      obs = 'Dry ice sublimates directly from solid to CO₂ gas at −78.5°C without melting into a liquid.';
+      hazard = 4; hazardReason = 'Cryogenic frostbite hazard (−78.5°C); CO₂ gas displaces oxygen in enclosed spaces.';
+      status = 'Sublimation'; tag = 'PHYSICAL'; enthalpy = '+25.2 kJ/mol'; spont = 'Spontaneous';
+      tDelta = -12; rate = 8.0; effect = 'bubbles';
+    }
     // 9. General Mixture with accurate hazard detection
     else if (state.bench.length) {
       eq = state.bench.map(b => b.sym).join(' + ') + ' → Mixture';
@@ -1414,13 +1422,6 @@ function evaluate() {
         hazardReason = 'Low-risk mixture under ambient conditions.';
       }
       status = 'Active Mixture'; tag = 'MIXED'; rate = 0.5; effect = 'bubbles';
-    }
-    else if (hasId('dry_ice')) {
-      eq = 'CO₂(s) → CO₂(g)↑ (Sublimation)';
-      obs = 'Dry ice sublimates directly from solid to CO₂ gas at −78.5°C without melting into a liquid.';
-      hazard = 4; hazardReason = 'Cryogenic frostbite hazard (−78.5°C); CO₂ gas displaces oxygen in enclosed spaces.';
-      status = 'Sublimation'; tag = 'PHYSICAL'; enthalpy = '+25.2 kJ/mol'; spont = 'Spontaneous';
-      tDelta = -12; rate = 8.0; effect = 'bubbles';
     }
     if (state.primaryOn) { status += ' + Heat'; }
   }
@@ -1700,10 +1701,7 @@ function drawVessel(w, h, t) {
     ctx.restore();
   }
 
-  // 2. 固體 (g) 繪製於燒杯底部
-  if (solids.length > 0) {
-    ctx.save();
-   // 2. 固體 (g) 繪製於燒杯底部（支援熔化與昇華相變化）
+// 2. 固體 (g) 繪製於燒杯底部（支援熔化與昇華相變化）
   if (solids.length > 0) {
     ctx.save();
     solids.forEach((s, idx) => {
@@ -1770,46 +1768,6 @@ function drawVessel(w, h, t) {
     });
     ctx.restore();
   }
-      const count = Math.min(8, Math.max(2, Math.round(s.amount / 3)));
-      // 依材料 ID 給予不同固體外觀顏色
-      let fill = '#94a3b8'; // 預設金屬/礦物灰
-      if (['baking_soda', 'salt', 'sugar', 'dry_ice', 'mentos'].includes(s.id)) fill = '#f8fafc';
-      else if (s.id === 'potato') fill = '#eab308';
-      else if (s.id === 'liver') fill = '#991b1b';
-      else if (s.id === 'strawberry') fill = '#e11d48';
-      else if (s.id === 'elodea') fill = '#15803d';
-      else if (s.id === 'yeast_bio') fill = '#d97706';
-
-      ctx.fillStyle = fill;
-      ctx.strokeStyle = 'rgba(15, 23, 42, 0.45)';
-      ctx.lineWidth = 1;
-
-      for (let k = 0; k < count; k++) {
-        // 利用固定偏移量讓固體穩定待在杯底，不會亂跳
-        const seed = (idx + 1) * 13 + k * 7;
-        const ox = ((seed * 29) % Math.max(20, Math.floor(vesselW - 44))) + 22;
-        const oy = ((seed * 11) % 14) + 6;
-        const px = vx + ox;
-        const py = bottomY - oy;
-
-        if (['baking_soda', 'salt', 'sugar', 'yeast_bio'].includes(s.id)) {
-          // 粉末 / 結晶顆粒
-          ctx.beginPath();
-          ctx.arc(px, py, 3.5, 0, Math.PI * 2);
-          ctx.fill();
-          ctx.stroke();
-        } else {
-          // 塊狀 / 金屬 / 生物切片
-          ctx.beginPath();
-          ctx.roundRect(px - 6, py - 5, 12, 9, 2);
-          ctx.fill();
-          ctx.stroke();
-        }
-      }
-    });
-    ctx.restore();
-  }
-
   // Graduation ticks
   ctx.strokeStyle = '#9ca3af';
   ctx.lineWidth = 1;
