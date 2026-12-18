@@ -1,0 +1,2418 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AetherLab — Digital Science Lab &amp; IB MYP Report Tool</title>
+  <style>
+    :root {
+      --bg: #f4f5f7;
+      --surface: #ffffff;
+      --surface-alt: #f8fafc;
+      --border: #d1d5db;
+      --border-light: #e5e7eb;
+      --text: #111827;
+      --text-body: #374151;
+      --text-muted: #6b7280;
+      --accent: #1e3a5f;
+      --accent-hover: #162c48;
+      --accent-soft: #eef2f6;
+      --safe: #15803d;
+      --safe-bg: #f0fdf4;
+      --safe-border: #bbf7d0;
+      --warn: #b45309;
+      --warn-bg: #fffbeb;
+      --warn-border: #fde68a;
+      --danger: #b91c1c;
+      --danger-bg: #fef2f2;
+      --danger-border: #fecaca;
+      --radius: 6px;
+      --radius-lg: 8px;
+      --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "PingFang TC", "Microsoft JhengHei", "Helvetica Neue", Arial, sans-serif;
+      --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body {
+      height: 100%;
+      width: 100%;
+      background: var(--bg);
+      color: var(--text-body);
+      font-family: var(--font-sans);
+      font-size: 13px;
+      line-height: 1.4;
+      overflow: hidden;
+    }
+
+    /* Subtle Scrollbars */
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 3px; }
+    ::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
+
+    /* App Shell */
+    .app-shell {
+      display: flex;
+      flex-direction: column;
+      height: 100vh;
+      width: 100vw;
+      overflow: hidden;
+    }
+
+    /* Top Header */
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 8px 16px;
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      flex-shrink: 0;
+      flex-wrap: wrap;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .brand-icon {
+      width: 28px;
+      height: 28px;
+      border-radius: var(--radius);
+      background: var(--accent);
+      color: #ffffff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+    .brand-icon svg { width: 17px; height: 17px; }
+    .brand-title {
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--text);
+      letter-spacing: -0.01em;
+    }
+    .brand-sub {
+      font-size: 11px;
+      color: var(--text-muted);
+      display: flex;
+      align-items: center;
+      gap: 5px;
+    }
+    .offline-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--safe);
+      display: inline-block;
+    }
+
+    .lab-tabs {
+      display: flex;
+      gap: 2px;
+      background: var(--bg);
+      padding: 3px;
+      border-radius: var(--radius);
+      border: 1px solid var(--border-light);
+    }
+    .lab-tab {
+      border: none;
+      background: transparent;
+      color: var(--text-muted);
+      font-family: inherit;
+      font-weight: 600;
+      font-size: 12px;
+      padding: 5px 12px;
+      border-radius: 4px;
+      cursor: pointer;
+      transition: background 0.12s, color 0.12s;
+    }
+    .lab-tab:hover { color: var(--text); background: #e5e7eb; }
+    .lab-tab.active {
+      background: var(--surface);
+      color: var(--accent);
+      box-shadow: 0 1px 2px rgba(0,0,0,0.06);
+      border: 1px solid var(--border-light);
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    /* Flat Academic Buttons */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      padding: 5px 10px;
+      border-radius: var(--radius);
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text-body);
+      font-family: inherit;
+      font-size: 11.5px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.12s, border-color 0.12s;
+      white-space: nowrap;
+    }
+    .btn:hover { background: var(--surface-alt); border-color: #9ca3af; color: var(--text); }
+    .btn-primary {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #ffffff;
+    }
+    .btn-primary:hover { background: var(--accent-hover); border-color: var(--accent-hover); color: #ffffff; }
+    .btn-safe {
+      background: var(--safe-bg);
+      border-color: var(--safe-border);
+      color: var(--safe);
+    }
+    .btn-safe:hover { background: #dcfce7; }
+    .btn-danger {
+      background: var(--danger-bg);
+      border-color: var(--danger-border);
+      color: var(--danger);
+    }
+    .btn-danger:hover { background: #fee2e2; }
+    select.btn { padding-right: 8px; outline: none; max-width: 210px; }
+
+    /* Main Workspace Grid */
+    .workspace {
+      flex: 1;
+      display: grid;
+      grid-template-columns: 270px minmax(360px, 1fr) 410px;
+      gap: 10px;
+      padding: 10px;
+      min-height: 0;
+      overflow: hidden;
+    }
+
+    @media (max-width: 1140px) {
+      body { overflow-y: auto; }
+      .app-shell { height: auto; min-height: 100vh; overflow: visible; }
+      .workspace { grid-template-columns: 1fr; overflow: visible; }
+      .shelf-grid { max-height: 280px; }
+      .canvas-wrap { min-height: 320px; }
+    }
+
+    .panel {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      display: flex;
+      flex-direction: column;
+      min-height: 0;
+      overflow: hidden;
+    }
+
+    /* Left Panel: Material Shelf */
+    .shelf-tabs {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      border-bottom: 1px solid var(--border-light);
+      background: var(--surface-alt);
+    }
+    .shelf-tab {
+      border: none;
+      border-bottom: 2px solid transparent;
+      background: transparent;
+      color: var(--text-muted);
+      font-family: inherit;
+      font-size: 11.5px;
+      font-weight: 600;
+      padding: 8px 4px;
+      cursor: pointer;
+    }
+    .shelf-tab:hover { color: var(--text); }
+    .shelf-tab.active {
+      color: var(--accent);
+      border-bottom-color: var(--accent);
+      background: var(--surface);
+    }
+    .search-box {
+      padding: 8px;
+      border-bottom: 1px solid var(--border-light);
+    }
+    .search-input {
+      width: 100%;
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 6px 9px;
+      color: var(--text);
+      font-family: inherit;
+      font-size: 12px;
+      outline: none;
+    }
+    .search-input:focus { border-color: var(--accent); background: var(--surface); }
+
+    .shelf-grid {
+      flex: 1;
+      overflow-y: auto;
+      padding: 8px;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+      align-content: start;
+    }
+    .mat-card {
+      background: var(--surface);
+      border: 1px solid var(--border-light);
+      border-radius: var(--radius);
+      padding: 7px 8px;
+      cursor: pointer;
+      transition: border-color 0.12s, background 0.12s;
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+      user-select: none;
+    }
+    .mat-card:hover {
+      border-color: var(--accent);
+      background: var(--accent-soft);
+    }
+    .mat-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 4px;
+    }
+    .mat-sym {
+      font-size: 10px;
+      font-weight: 700;
+      padding: 1px 5px;
+      border-radius: 4px;
+      background: var(--accent-soft);
+      color: var(--accent);
+      border: 1px solid #cbd5e1;
+      font-family: var(--font-mono);
+    }
+    .mat-amt { font-size: 9.5px; color: var(--text-muted); font-family: var(--font-mono); }
+    .mat-name { font-size: 11px; font-weight: 600; color: var(--text); line-height: 1.25; }
+
+    /* Center Panel: Workbench */
+    .workbench-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 8px 12px;
+      background: var(--surface-alt);
+      border-bottom: 1px solid var(--border-light);
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .workbench-title {
+      font-size: 12.5px;
+      font-weight: 700;
+      color: var(--text);
+    }
+    .canvas-wrap {
+      position: relative;
+      flex: 1;
+      min-height: 240px;
+      background: #fafbfc;
+      overflow: hidden;
+    }
+    .canvas-wrap.drag-over {
+      outline: 2px dashed var(--accent);
+      outline-offset: -4px;
+      background: #f0f4f8;
+    }
+    #simCanvas { width: 100%; height: 100%; display: block; }
+    .canvas-hint {
+      position: absolute;
+      bottom: 8px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: rgba(255,255,255,0.92);
+      border: 1px solid var(--border);
+      color: var(--text-muted);
+      font-size: 11px;
+      padding: 3px 10px;
+      border-radius: 999px;
+      pointer-events: none;
+      white-space: nowrap;
+    }
+
+    /* Action Toolbar under canvas */
+    .action-bar {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 7px 10px;
+      border-top: 1px solid var(--border-light);
+      background: var(--surface-alt);
+      flex-wrap: wrap;
+    }
+
+    /* Active Chamber Tray */
+    .tray-panel {
+      padding: 8px 10px;
+      border-top: 1px solid var(--border-light);
+      background: var(--surface);
+      max-height: 140px;
+      overflow-y: auto;
+    }
+    .tray-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 6px;
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--text);
+    }
+    .chamber-list { display: flex; flex-direction: column; gap: 5px; }
+    .chamber-item {
+      display: grid;
+      grid-template-columns: 1fr auto auto auto;
+      gap: 8px;
+      align-items: center;
+      background: var(--surface-alt);
+      border: 1px solid var(--border-light);
+      border-radius: var(--radius);
+      padding: 4px 8px;
+      font-size: 11px;
+    }
+    .chamber-item input[type="range"] { width: 76px; accent-color: var(--accent); }
+    .molar-input {
+      width: 50px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 4px;
+      color: var(--text);
+      padding: 2px 4px;
+      font-size: 10.5px;
+      text-align: center;
+      font-family: var(--font-mono);
+    }
+
+    /* Environment Parameters Deck */
+    .env-deck {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      padding: 8px 10px;
+      border-top: 1px solid var(--border-light);
+      background: var(--surface-alt);
+    }
+    @media (max-width: 720px) { .env-deck { grid-template-columns: 1fr; } }
+    .env-card label {
+      display: flex;
+      justify-content: space-between;
+      font-size: 10.5px;
+      font-weight: 600;
+      color: var(--text-muted);
+      margin-bottom: 4px;
+    }
+    .env-card input[type="range"] { width: 100%; accent-color: var(--accent); }
+    .env-card select {
+      width: 100%;
+      background: var(--surface);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 4px;
+      padding: 4px 6px;
+      font-size: 11px;
+      font-family: inherit;
+    }
+
+    /* Right Panel: Monitor & Results */
+    .monitor-tabs {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      border-bottom: 1px solid var(--border-light);
+      background: var(--surface-alt);
+    }
+    .m-tab {
+      border: none;
+      border-bottom: 2px solid transparent;
+      background: transparent;
+      color: var(--text-muted);
+      font-family: inherit;
+      font-size: 11px;
+      font-weight: 600;
+      padding: 9px 4px;
+      cursor: pointer;
+    }
+    .m-tab:hover { color: var(--text); }
+    .m-tab.active {
+      color: var(--accent);
+      border-bottom-color: var(--accent);
+      background: var(--surface);
+    }
+    .monitor-body {
+      flex: 1;
+      overflow-y: auto;
+      padding: 12px;
+      min-height: 0;
+    }
+    .m-pane { display: none; }
+    .m-pane.active { display: block; }
+
+    /* Telemetry Cards */
+    .status-banner {
+      padding: 8px 10px;
+      border-radius: var(--radius);
+      border: 1px solid var(--border);
+      background: var(--surface-alt);
+      margin-bottom: 10px;
+      font-weight: 700;
+      font-size: 12px;
+      color: var(--text);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .hazard-card {
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 10px;
+      margin-bottom: 10px;
+      background: var(--surface);
+    }
+    .hazard-card.safe { background: var(--safe-bg); border-color: var(--safe-border); }
+    .hazard-card.warn { background: var(--warn-bg); border-color: var(--warn-border); }
+    .hazard-card.danger { background: var(--danger-bg); border-color: var(--danger-border); }
+    .stars { font-size: 13px; letter-spacing: 1px; margin: 3px 0; }
+
+    .eq-box {
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-left: 3px solid var(--accent);
+      border-radius: 4px;
+      padding: 8px 10px;
+      font-family: var(--font-mono);
+      font-size: 11.5px;
+      color: var(--text);
+      margin-bottom: 10px;
+      word-break: break-word;
+    }
+    .energy-row {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+      margin-bottom: 10px;
+    }
+    .energy-pill {
+      background: var(--surface-alt);
+      border: 1px solid var(--border-light);
+      border-radius: 4px;
+      padding: 5px 7px;
+      text-align: center;
+    }
+    .energy-pill span { display: block; font-size: 9.5px; color: var(--text-muted); font-weight: 600; }
+    .energy-pill strong { font-size: 11px; color: var(--text); font-family: var(--font-mono); }
+
+    .sensor-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+    .sensor-card {
+      background: var(--surface-alt);
+      border: 1px solid var(--border-light);
+      border-radius: var(--radius);
+      padding: 8px 10px;
+    }
+    .sensor-lbl { font-size: 10px; font-weight: 600; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.02em; }
+    .sensor-val { font-size: 16px; font-weight: 700; color: var(--text); font-family: var(--font-mono); margin-top: 2px; }
+    .ph-bar {
+      height: 6px;
+      border-radius: 3px;
+      margin-top: 6px;
+      background: linear-gradient(90deg, #dc2626 0%, #d97706 25%, #16a34a 50%, #2563eb 75%, #6d28d9 100%);
+      position: relative;
+    }
+    .ph-marker {
+      position: absolute;
+      top: -3px;
+      width: 3px;
+      height: 12px;
+      background: #111827;
+      border: 1px solid #fff;
+      transform: translateX(-50%);
+    }
+    .obs-box {
+      background: var(--surface-alt);
+      border: 1px solid var(--border-light);
+      border-radius: var(--radius);
+      padding: 10px;
+      font-size: 12px;
+      line-height: 1.5;
+      color: var(--text-body);
+    }
+
+    /* Graph */
+    #graphCanvas {
+      width: 100%;
+      height: 220px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      display: block;
+    }
+
+    /* Log */
+    .log-entry {
+      padding: 6px 8px;
+      border-left: 2px solid var(--accent);
+      background: var(--surface-alt);
+      border-bottom: 1px solid var(--border-light);
+      margin-bottom: 4px;
+      font-size: 11.5px;
+    }
+    .log-time { color: var(--text-muted); font-size: 10px; font-family: var(--font-mono); }
+
+    /* MYP Report */
+    .myp-section {
+      border: 1px solid var(--border-light);
+      border-radius: var(--radius);
+      padding: 10px;
+      margin-bottom: 10px;
+      background: var(--surface-alt);
+    }
+    .myp-title {
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--accent);
+      margin-bottom: 8px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 1px solid var(--border-light);
+      padding-bottom: 4px;
+    }
+    .myp-grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+    .myp-grid-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 6px; }
+    .myp-field { margin-bottom: 7px; }
+    .myp-field label { display: block; font-size: 10.5px; font-weight: 600; color: var(--text-muted); margin-bottom: 3px; }
+    .myp-input, .myp-textarea {
+      width: 100%;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 4px;
+      padding: 5px 8px;
+      color: var(--text);
+      font-size: 11.5px;
+      font-family: inherit;
+      outline: none;
+    }
+    .myp-input:focus, .myp-textarea:focus { border-color: var(--accent); }
+    .myp-textarea { min-height: 48px; resize: vertical; line-height: 1.4; }
+    .trial-table-wrap { overflow-x: auto; border: 1px solid var(--border); border-radius: 4px; background: var(--surface); }
+    .trial-table { width: 100%; border-collapse: collapse; font-size: 10.5px; min-width: 390px; }
+    .trial-table th, .trial-table td { padding: 5px 6px; border-bottom: 1px solid var(--border-light); text-align: left; }
+    .trial-table th { background: var(--surface-alt); color: var(--text); font-weight: 600; }
+    .stats-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin-top: 8px; }
+    .stat-card { background: var(--surface); border: 1px solid var(--border); border-radius: 4px; padding: 6px 8px; }
+    .stat-lbl { font-size: 9.5px; color: var(--text-muted); font-weight: 600; }
+    .stat-val { font-size: 11.5px; font-weight: 700; color: var(--text); font-family: var(--font-mono); }
+
+    /* Toast */
+    #toast {
+      position: fixed;
+      bottom: 16px;
+      left: 50%;
+      transform: translateX(-50%) translateY(12px);
+      background: var(--text);
+      color: #ffffff;
+      padding: 7px 14px;
+      border-radius: var(--radius);
+      font-size: 12px;
+      font-weight: 600;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.18s, transform 0.18s;
+      z-index: 9999;
+    }
+    #toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+  </style>
+</head>
+<body>
+<div class="app-shell">
+  <!-- TOP HEADER -->
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-icon">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M9 3h6M10 3v6.5L4.5 19A2 2 0 0 0 6.2 22h11.6a2 2 0 0 0 1.7-3L14 9.5V3"/>
+          <path d="M7.5 15h9"/>
+        </svg>
+      </div>
+      <div>
+        <div class="brand-title" data-i18n="app_title">AetherLab</div>
+        <div class="brand-sub"><span class="offline-dot"></span> <span data-i18n="app_sub">Offline Digital Science Lab &amp; IB MYP Report Tool</span></div>
+      </div>
+    </div>
+
+    <div class="lab-tabs" role="tablist">
+      <button class="lab-tab active" data-lab="chem" data-i18n="lab_chem">Chemistry Lab</button>
+      <button class="lab-tab" data-lab="bio" data-i18n="lab_bio">Biology Lab</button>
+      <button class="lab-tab" data-lab="phys" data-i18n="lab_phys">Physics Lab</button>
+    </div>
+
+    <div class="header-actions">
+      <select class="btn" id="presetSelect" aria-label="Science Fair Presets"></select>
+      <button class="btn" id="copyDataBtn" data-i18n="btn_copy">Copy Data</button>
+      <button class="btn" id="langToggleBtn">繁體中文</button>
+      <button class="btn" id="audioToggleBtn" data-i18n="audio_off">Audio: Off</button>
+    </div>
+  </header>
+
+  <!-- MAIN WORKSPACE -->
+  <main class="workspace">
+    <!-- LEFT: MATERIAL SHELF -->
+    <aside class="panel">
+      <div class="shelf-tabs">
+        <button class="shelf-tab active" data-cat="adv" data-i18n="cat_adv">Advanced</button>
+        <button class="shelf-tab" data-cat="daily" data-i18n="cat_daily">Daily Items</button>
+        <button class="shelf-tab" data-cat="tools" data-i18n="cat_tools">Equipment</button>
+      </div>
+      <div class="search-box">
+        <input type="text" id="shelfSearch" class="search-input" placeholder="Search materials..." data-i18n-placeholder="search_ph" />
+      </div>
+      <div class="shelf-grid" id="shelfGrid"></div>
+    </aside>
+
+    <!-- CENTER: INTERACTIVE WORKBENCH -->
+    <section class="panel">
+      <div class="workbench-header">
+        <div class="workbench-title" id="workbenchTitle">Reaction Vessel &amp; Telemetry Bench</div>
+        <span style="font-size:11px; color:var(--text-muted);" id="vesselMeta">250 mL Borosilicate Vessel</span>
+      </div>
+
+      <div class="canvas-wrap" id="canvasWrap">
+        <canvas id="simCanvas"></canvas>
+        <div class="canvas-hint" data-i18n="canvas_hint">Click or drag items from the left shelf into the vessel</div>
+      </div>
+
+      <!-- ACTION TOOLBAR -->
+      <div class="action-bar">
+        <button class="btn btn-primary" id="primaryActionBtn">Apply Torch / Heat</button>
+        <button class="btn" id="secondaryActionBtn">Stir / Agitate</button>
+        <button class="btn btn-danger" id="clearBenchBtn" data-i18n="btn_clear">Reset Bench</button>
+      </div>
+
+      <div class="tray-panel">
+        <div class="tray-header">
+          <span data-i18n="tray_title">Active Chamber Materials</span>
+          <span id="chamberCount" style="color:var(--text-muted); font-weight:600;">0 items</span>
+        </div>
+        <div class="chamber-list" id="chamberList"></div>
+      </div>
+
+      <div class="env-deck">
+        <div class="env-card">
+          <label><span data-i18n="env_temp">Temperature</span><span id="envTempVal">25 °C</span></label>
+          <input type="range" id="envTemp" min="-20" max="200" value="25" />
+        </div>
+        <div class="env-card">
+          <label><span id="envParam2Lbl" data-i18n="env_press">Pressure / Angle</span><span id="envParam2Val">1.0 atm</span></label>
+          <input type="range" id="envParam2" min="1" max="50" value="10" />
+        </div>
+        <div class="env-card">
+          <label><span id="envParam3Lbl" data-i18n="env_med">Atmosphere / Medium</span></label>
+          <select id="envParam3">
+            <option value="air">Air (21% O₂)</option>
+            <option value="o2">Pure O₂</option>
+            <option value="co2">Inert CO₂</option>
+            <option value="dark">Dark / UV Shield</option>
+          </select>
+        </div>
+      </div>
+    </section>
+
+    <!-- RIGHT: TELEMETRY, GRAPH, LOG & REPORT -->
+    <section class="panel">
+      <div class="monitor-tabs">
+        <button class="m-tab active" data-mtab="analysis" data-i18n="tab_analysis">Analysis</button>
+        <button class="m-tab" data-mtab="graph" data-i18n="tab_graph">Live Graph</button>
+        <button class="m-tab" data-mtab="log" data-i18n="tab_log">Log</button>
+        <button class="m-tab" data-mtab="report" data-i18n="tab_report">Report</button>
+      </div>
+
+      <div class="monitor-body">
+        <!-- TAB 1: ANALYSIS & HAZARD -->
+        <div class="m-pane active" id="pane-analysis">
+          <div class="status-banner" id="statusBanner">
+            <span id="statusText">Idle — Ready for Experiment</span>
+            <span id="statusTag" style="font-size:10.5px; color:var(--text-muted); font-family:var(--font-mono);">STANDBY</span>
+          </div>
+
+          <div class="hazard-card safe" id="hazardCard">
+            <div style="display:flex; justify-content:space-between; align-items:center;">
+              <strong style="font-size:11.5px; color:var(--text);" data-i18n="hazard_title">Danger Rating (1–10)</strong>
+              <strong id="hazardScore" style="font-size:12.5px; color:var(--safe); font-family:var(--font-mono);">1 / 10</strong>
+            </div>
+            <div class="stars" id="hazardStars" style="color:var(--safe);">★☆☆☆☆☆☆☆☆☆</div>
+            <div style="font-size:11px; color:var(--text-body);" id="hazardReason">Safe baseline conditions. Standard lab goggles recommended.</div>
+          </div>
+
+          <div class="eq-box" id="equationBox">Select or drop materials to view governing equation, biological pathway, or physics law.</div>
+
+          <div class="energy-row">
+            <div class="energy-pill"><span>ΔH / Energy</span><strong id="enVal">0.0 kJ/mol</strong></div>
+            <div class="energy-pill"><span>Spontaneity</span><strong id="spontVal">Neutral</strong></div>
+            <div class="energy-pill"><span>Rate Factor</span><strong id="ratePill">1.0×</strong></div>
+          </div>
+
+          <div class="sensor-grid">
+            <div class="sensor-card">
+              <div class="sensor-lbl" id="s1Lbl">Temperature</div>
+              <div class="sensor-val" id="s1Val">25.0 °C</div>
+            </div>
+            <div class="sensor-card">
+              <div class="sensor-lbl" id="s2Lbl">pH / Voltage</div>
+              <div class="sensor-val" id="s2Val">7.00 pH</div>
+              <div class="ph-bar" id="phBarWrap"><div class="ph-marker" id="phMarker" style="left:50%;"></div></div>
+            </div>
+            <div class="sensor-card">
+              <div class="sensor-lbl" id="s3Lbl">Gas / Output</div>
+              <div class="sensor-val" id="s3Val">0.00 mL/s</div>
+            </div>
+            <div class="sensor-card">
+              <div class="sensor-lbl" id="s4Lbl">Pressure / Density</div>
+              <div class="sensor-val" id="s4Val">1.00 atm</div>
+            </div>
+          </div>
+
+          <div class="obs-box">
+            <strong style="color:var(--text);" data-i18n="obs_heading">Scientific Observation &amp; Mechanism</strong>
+            <div id="obsText" style="margin-top:4px;">Vessel is empty. Add chemicals, biological samples, or physics apparatus to begin live simulation.</div>
+          </div>
+        </div>
+
+        <!-- TAB 2: LIVE SENSOR GRAPH -->
+        <div class="m-pane" id="pane-graph">
+          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
+            <strong style="font-size:11.5px; color:var(--text);" data-i18n="graph_title">30-Second Rolling Telemetry</strong>
+            <span style="font-size:10.5px; color:var(--text-muted); font-family:var(--font-mono);">0.5s sample</span>
+          </div>
+          <canvas id="graphCanvas"></canvas>
+          <div style="display:flex; gap:14px; font-size:11px; margin-top:8px; color:var(--text-muted);">
+            <span><span style="color:#b91c1c;">■</span> Temp (°C)</span>
+            <span><span style="color:#1e3a5f;">■</span> Gas / Output</span>
+            <span><span style="color:#15803d;">■</span> pH (×7)</span>
+          </div>
+        </div>
+
+        <!-- TAB 3: OBSERVATION LOG -->
+        <div class="m-pane" id="pane-log">
+          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
+            <span style="font-size:11px; color:var(--text-muted);" data-i18n="log_hint">Chronological session log</span>
+            <button class="btn" id="clearLogBtn" data-i18n="btn_clear_log">Clear Log</button>
+          </div>
+          <div id="logList"></div>
+        </div>
+
+        <!-- TAB 4: IB MYP HYPOTHESIS & REPORT -->
+        <div class="m-pane" id="pane-report">
+          <div style="display:flex; flex-wrap:wrap; gap:6px; margin-bottom:10px;">
+            <button class="btn btn-primary" id="btnPrintReport" data-i18n="btn_print">Print / Save PDF Report</button>
+            <button class="btn btn-safe" id="btnExportCsv" data-i18n="btn_csv">Export Trials CSV</button>
+            <button class="btn" id="btnClearSave">Clear Saved</button>
+          </div>
+
+          <div class="myp-section">
+            <div class="myp-title" data-i18n="rep_header">Student &amp; Experiment Information</div>
+            <div class="myp-grid-3">
+              <div class="myp-field">
+                <label data-i18n="lbl_student">Student Name</label>
+                <input type="text" id="repStudent" class="myp-input" placeholder="Alex Chen" />
+              </div>
+              <div class="myp-field">
+                <label data-i18n="lbl_class">Class / Grade</label>
+                <input type="text" id="repClass" class="myp-input" placeholder="MYP Year 3" />
+              </div>
+              <div class="myp-field">
+                <label data-i18n="lbl_date">Date</label>
+                <input type="date" id="repDate" class="myp-input" />
+              </div>
+            </div>
+            <div class="myp-field">
+              <label data-i18n="lbl_title">Experiment Title</label>
+              <input type="text" id="repTitle" class="myp-input" placeholder="Effect of Concentration on Reaction Rate" />
+            </div>
+          </div>
+
+          <div class="myp-section">
+            <div class="myp-title" data-i18n="rep_crit_b">MYP Criterion B: Inquiring &amp; Designing</div>
+            <div class="myp-field">
+              <label data-i18n="lbl_rq">Research Question</label>
+              <input type="text" id="repRQ" class="myp-input" placeholder="How does [IV] affect [DV]?" />
+            </div>
+            <div class="myp-field">
+              <label data-i18n="lbl_hyp">Hypothesis (If ... Then ... Because ...)</label>
+              <textarea id="repHyp" class="myp-textarea" placeholder="If..., then..., because..."></textarea>
+            </div>
+            <div class="myp-grid-2">
+              <div class="myp-field">
+                <label data-i18n="lbl_iv">Independent Variable (IV)</label>
+                <input type="text" id="repIV" class="myp-input" placeholder="Variable changed" />
+              </div>
+              <div class="myp-field">
+                <label data-i18n="lbl_dv">Dependent Variable (DV)</label>
+                <input type="text" id="repDV" class="myp-input" placeholder="Variable measured" />
+              </div>
+            </div>
+            <div class="myp-field">
+              <label data-i18n="lbl_cv">Controlled Variables (CV)</label>
+              <input type="text" id="repCV" class="myp-input" placeholder="Temperature, volume, vessel..." />
+            </div>
+          </div>
+
+          <div class="myp-section">
+            <div class="myp-title">
+              <span data-i18n="rep_trials">Multi-Trial Data Logger (Trials 1–5)</span>
+              <span id="trialCountBadge" style="font-family:var(--font-mono); font-weight:600;">0 / 5</span>
+            </div>
+            <div style="display:flex; gap:6px; margin-bottom:8px;">
+              <button class="btn btn-primary" id="btnRecordTrial" data-i18n="btn_record">+ Record Trial Snapshot</button>
+              <button class="btn" id="btnClearTrials" data-i18n="btn_clear_trials">Clear</button>
+            </div>
+            <div class="trial-table-wrap">
+              <table class="trial-table">
+                <thead>
+                  <tr>
+                    <th>#</th>
+                    <th>Lab</th>
+                    <th>Temp</th>
+                    <th>pH/V</th>
+                    <th>Rate</th>
+                    <th>P/ρ</th>
+                    <th>Risk</th>
+                    <th></th>
+                  </tr>
+                </thead>
+                <tbody id="trialTableBody">
+                  <tr><td colspan="8" style="text-align:center; color:var(--text-muted); padding:8px;">No trials recorded yet.</td></tr>
+                </tbody>
+              </table>
+            </div>
+            <div class="stats-grid">
+              <div class="stat-card">
+                <div class="stat-lbl" data-i18n="stat_temp">Mean Temp ± Uncertainty</div>
+                <div class="stat-val" id="statTemp">-- °C</div>
+              </div>
+              <div class="stat-card">
+                <div class="stat-lbl" data-i18n="stat_rate">Mean Output ± Uncertainty</div>
+                <div class="stat-val" id="statRate">--</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="myp-section">
+            <div class="myp-title" data-i18n="rep_crit_c">MYP Criterion C: Conclusion &amp; Evaluation</div>
+            <textarea id="repConc" class="myp-textarea" style="min-height:64px;" placeholder="Evaluate hypothesis support, uncertainty, sources of error, and improvements..."></textarea>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+</div>
+
+<div id="toast"></div>
+
+<script>
+// ===== ROUNDRECT POLYFILL FOR OLDER CHROMEBOOKS =====
+if (typeof CanvasRenderingContext2D !== 'undefined' && !CanvasRenderingContext2D.prototype.roundRect) {
+  CanvasRenderingContext2D.prototype.roundRect = function (x, y, w, h, r) {
+    if (typeof r === 'number') r = { tl: r, tr: r, br: r, bl: r };
+    this.beginPath();
+    this.moveTo(x + r.tl, y);
+    this.lineTo(x + w - r.tr, y);
+    this.quadraticCurveTo(x + w, y, x + w, y + r.tr);
+    this.lineTo(x + w, y + h - r.br);
+    this.quadraticCurveTo(x + w, y + h, x + w - r.br, y + h);
+    this.lineTo(x + r.bl, y + h);
+    this.quadraticCurveTo(x, y + h, x, y + h - r.bl);
+    this.lineTo(x, y + r.tl);
+    this.quadraticCurveTo(x, y, x + r.tl, y);
+    this.closePath();
+    return this;
+  };
+}
+
+// ===== BILINGUAL DICTIONARY =====
+let currentLang = 'en';
+const I18N = {
+  en: {
+    app_title: 'AetherLab',
+    app_sub: 'Offline Digital Science Lab & IB MYP Report Tool',
+    lab_chem: 'Chemistry Lab',
+    lab_bio: 'Biology Lab',
+    lab_phys: 'Physics Lab',
+    btn_copy: 'Copy Data',
+    audio_off: 'Audio: Off',
+    audio_on: 'Audio: On',
+    cat_adv: 'Advanced',
+    cat_daily: 'Daily Items',
+    cat_tools: 'Equipment',
+    search_ph: 'Search materials...',
+    canvas_hint: 'Click or drag items from the left shelf into the vessel',
+    btn_clear: 'Reset Bench',
+    tray_title: 'Active Chamber Materials',
+    env_temp: 'Temperature',
+    env_press: 'Pressure / Angle',
+    env_med: 'Atmosphere / Medium',
+    tab_analysis: 'Analysis',
+    tab_graph: 'Live Graph',
+    tab_log: 'Log',
+    tab_report: 'Report',
+    hazard_title: 'Danger Rating (1–10)',
+    obs_heading: 'Scientific Observation & Mechanism',
+    graph_title: '30-Second Rolling Telemetry',
+    log_hint: 'Chronological session log',
+    btn_clear_log: 'Clear Log',
+    btn_print: 'Print / Save PDF Report',
+    btn_csv: 'Export Trials CSV',
+    rep_header: 'Student & Experiment Information',
+    lbl_student: 'Student Name',
+    lbl_class: 'Class / Grade',
+    lbl_date: 'Date',
+    lbl_title: 'Experiment Title',
+    rep_crit_b: 'MYP Criterion B: Inquiring & Designing',
+    lbl_rq: 'Research Question',
+    lbl_hyp: 'Hypothesis (If ... Then ... Because ...)',
+    lbl_iv: 'Independent Variable (IV)',
+    lbl_dv: 'Dependent Variable (DV)',
+    lbl_cv: 'Controlled Variables (CV)',
+    rep_trials: 'Multi-Trial Data Logger (Trials 1–5)',
+    btn_record: '+ Record Trial Snapshot',
+    btn_clear_trials: 'Clear',
+    stat_temp: 'Mean Temp ± Uncertainty',
+    stat_rate: 'Mean Output ± Uncertainty',
+    rep_crit_c: 'MYP Criterion C: Conclusion & Evaluation'
+  },
+  zh: {
+    app_title: 'AetherLab',
+    app_sub: '離線數位科學實驗室與 IB MYP 報告工具',
+    lab_chem: '化學實驗室',
+    lab_bio: '生物實驗室',
+    lab_phys: '物理實驗室',
+    btn_copy: '複製數據',
+    audio_off: '音效：關',
+    audio_on: '音效：開',
+    cat_adv: '進階試劑',
+    cat_daily: '生活用品',
+    cat_tools: '實驗器材',
+    search_ph: '搜尋材料或器材...',
+    canvas_hint: '點擊或拖曳左側材料進入中央容器',
+    btn_clear: '重置實驗台',
+    tray_title: '容器內材料與濃度',
+    env_temp: '環境溫度',
+    env_press: '壓力 / 角度',
+    env_med: '大氣 / 介質',
+    tab_analysis: '分析與安全',
+    tab_graph: '即時圖表',
+    tab_log: '觀察紀錄',
+    tab_report: '實驗報告',
+    hazard_title: '安全危險評級 (1–10)',
+    obs_heading: '科學觀察與反應機制',
+    graph_title: '30 秒即時遙測圖表',
+    log_hint: '時間戳記實驗紀錄',
+    btn_clear_log: '清除紀錄',
+    btn_print: '列印 / 儲存 PDF 報告',
+    btn_csv: '匯出試驗 CSV',
+    rep_header: '學生與實驗基本資料',
+    lbl_student: '學生姓名',
+    lbl_class: '班級 / 年級',
+    lbl_date: '日期',
+    lbl_title: '實驗標題',
+    rep_crit_b: 'MYP 標準 B：探究與設計',
+    lbl_rq: '研究問題',
+    lbl_hyp: '實驗假設（如果... 那麼... 因為...）',
+    lbl_iv: '自變項 / 操作變因 (IV)',
+    lbl_dv: '依變項 / 應變變因 (DV)',
+    lbl_cv: '控制變因 (CV)',
+    rep_trials: '多次試驗數據記錄 (1–5)',
+    btn_record: '+ 記錄目前試驗',
+    btn_clear_trials: '清除',
+    stat_temp: '平均溫度 ± 不確定度',
+    stat_rate: '平均輸出 ± 不確定度',
+    rep_crit_c: 'MYP 標準 C：結論與評估'
+  }
+};
+
+// ===== CATALOGS =====
+const CATALOG = {
+  chem: {
+    adv: [
+      { id:'H2O', name:'Water', sym:'H₂O', ph:7.0, unit:'mL', def:50, M:55.5 },
+      { id:'Na', name:'Sodium Metal', sym:'Na', ph:13.0, unit:'g', def:2, M:1.0 },
+      { id:'HCl', name:'Hydrochloric Acid', sym:'HCl', ph:1.0, unit:'mL', def:30, M:2.0 },
+      { id:'H2SO4', name:'Sulfuric Acid', sym:'H₂SO₄', ph:0.5, unit:'mL', def:25, M:3.0 },
+      { id:'NaOH', name:'Sodium Hydroxide', sym:'NaOH', ph:13.5, unit:'mL', def:30, M:2.0 },
+      { id:'CuSO4', name:'Copper(II) Sulfate', sym:'CuSO₄', ph:4.8, unit:'mL', def:40, M:0.5 },
+      { id:'Zn', name:'Zinc Metal', sym:'Zn', ph:7.0, unit:'g', def:5, M:1.0 },
+      { id:'Mg', name:'Magnesium Ribbon', sym:'Mg', ph:7.0, unit:'g', def:3, M:1.0 },
+      { id:'KI', name:'Potassium Iodide', sym:'KI', ph:7.0, unit:'mL', def:25, M:1.0 },
+      { id:'PbNO3', name:'Lead(II) Nitrate', sym:'Pb(NO₃)₂', ph:5.0, unit:'mL', def:20, M:0.5 },
+      { id:'FeCl3', name:'Iron(III) Chloride', sym:'FeCl₃', ph:2.5, unit:'mL', def:25, M:0.5 },
+      { id:'KSCN', name:'Potassium Thiocyanate', sym:'KSCN', ph:7.0, unit:'mL', def:20, M:0.5 },
+      { id:'Luminol', name:'Luminol Solution', sym:'Lum', ph:10.0, unit:'mL', def:20, M:0.05 },
+      { id:'H2O2_30', name:'Hydrogen Peroxide 30%', sym:'H₂O₂', ph:4.5, unit:'mL', def:30, M:9.8 },
+      { id:'PHTH', name:'Phenolphthalein', sym:'PHTH', ph:7.0, unit:'mL', def:5, M:0.01 },
+      { id:'dry_ice', name:'Dry Ice (Solid CO₂)', sym:'CO₂(s)', ph:5.5, unit:'g', def:15, M:1.0 }
+    ],
+    daily: [
+      { id:'baking_soda', name:'Baking Soda', sym:'NaHCO₃', ph:8.4, unit:'g', def:10, M:1.0 },
+      { id:'vinegar', name:'White Vinegar', sym:'CH₃COOH', ph:2.5, unit:'mL', def:40, M:0.8 },
+      { id:'h2o2_3', name:'Household Peroxide 3%', sym:'3% H₂O₂', ph:5.0, unit:'mL', def:40, M:0.9 },
+      { id:'dish_soap', name:'Dish Soap', sym:'Soap', ph:9.0, unit:'mL', def:10, M:0.5 },
+      { id:'cola', name:'Cola', sym:'Cola', ph:2.6, unit:'mL', def:100, M:0.1 },
+      { id:'mentos', name:'Mentos', sym:'Mentos', ph:7.0, unit:'g', def:10, M:1.0 },
+      { id:'bleach', name:'Bleach', sym:'NaClO', ph:12.5, unit:'mL', def:25, M:0.7 },
+      { id:'ammonia', name:'Ammonia', sym:'NH₃', ph:11.6, unit:'mL', def:25, M:1.0 },
+      { id:'salt', name:'Table Salt', sym:'NaCl', ph:7.0, unit:'g', def:10, M:1.0 },
+      { id:'lemon', name:'Lemon Juice', sym:'Citric', ph:2.2, unit:'mL', def:30, M:0.3 }
+    ],
+    tools: [
+      { id:'torch', name:'Bunsen Torch', sym:'Heat', unit:'x', def:1, M:0 },
+      { id:'stirrer', name:'Glass Stirrer', sym:'Stir', unit:'x', def:1, M:0 },
+      { id:'electrodes', name:'Electrodes', sym:'Elec', unit:'x', def:1, M:0 },
+      { id:'uv_light', name:'UV Light', sym:'UV', unit:'x', def:1, M:0 },
+      { id:'ph_strip', name:'pH Strip', sym:'pH', unit:'x', def:1, M:0 },
+      { id:'ice_bath', name:'Ice Bath', sym:'Ice', unit:'x', def:1, M:0 },
+      { id:'pipette', name:'Pipette', sym:'Pip', unit:'x', def:1, M:0 },
+      { id:'mortar', name:'Mortar & Pestle', sym:'M&P', unit:'x', def:1, M:0 }
+    ]
+  },
+  bio: {
+    adv: [
+      { id:'ecoli', name:'E. coli GFP', sym:'GFP', ph:7.0, unit:'mL', def:15, M:1.0 },
+      { id:'bio_algae', name:'Bioluminescent Algae', sym:'Algae', ph:7.8, unit:'mL', def:25, M:1.0 },
+      { id:'catalase', name:'Catalase Enzyme', sym:'Cat', ph:7.0, unit:'mL', def:10, M:1.0 },
+      { id:'amylase', name:'Amylase Enzyme', sym:'Amy', ph:7.0, unit:'mL', def:10, M:1.0 },
+      { id:'pepsin', name:'Pepsin Enzyme', sym:'Pep', ph:2.0, unit:'mL', def:10, M:1.0 },
+      { id:'broth', name:'Nutrient Broth', sym:'Broth', ph:7.0, unit:'mL', def:30, M:1.0 },
+      { id:'agar', name:'Nutrient Agar', sym:'Agar', ph:7.0, unit:'mL', def:20, M:1.0 },
+      { id:'meth_blue', name:'Methylene Blue', sym:'MB', ph:7.0, unit:'mL', def:5, M:0.1 },
+      { id:'chlorophyll', name:'Chlorophyll Extract', sym:'Chl', ph:7.0, unit:'mL', def:15, M:1.0 }
+    ],
+  daily: [
+      { id:'yeast_bio', name:"Baker's Yeast", sym:'Yeast', ph:6.5, unit:'g', def:5, M:1.0 },
+      { id:'potato', name:'Raw Potato', sym:'Pot', ph:6.2, unit:'g', def:10, M:1.0 },
+      { id:'strawberry', name:'Strawberry Mash', sym:'DNA', ph:3.5, unit:'g', def:15, M:1.0 },
+      { id:'elodea', name:'Elodea Plant', sym:'Leaf', ph:7.0, unit:'g', def:5, M:1.0 },
+      { id:'liver', name:'Chicken Liver', sym:'Liver', ph:7.0, unit:'g', def:10, M:1.0 },
+      { id:'milk_bio', name:'Milk', sym:'Milk', ph:6.6, unit:'mL', def:40, M:1.0 },
+      { id:'sugar', name:'Sugar (Sucrose)', sym:'Sug', ph:7.0, unit:'g', def:10, M:0.5 },
+      { id:'alcohol', name:'Rubbing Alcohol', sym:'IPA', ph:7.0, unit:'mL', def:25, M:12.0 },
+      { id:'dish_soap', name:'Dish Soap', sym:'Soap', ph:9.0, unit:'mL', def:5, M:0.5 },
+      // 補上這一行：
+      { id:'h2o2_3', name:'Household Peroxide 3%', sym:'3% H₂O₂', ph:5.0, unit:'mL', def:40, M:0.9 }
+    ],
+    tools: [
+      { id:'microscope', name:'Microscope', sym:'Scope', unit:'x', def:1, M:0 },
+      { id:'incubator', name:'Incubator 37°C', sym:'37°C', unit:'x', def:1, M:0 },
+      { id:'grow_led', name:'Grow LED', sym:'LED', unit:'x', def:1, M:0 },
+      { id:'uv_lamp', name:'UV Lamp', sym:'UV', unit:'x', def:1, M:0 },
+      { id:'water_bath', name:'Water Bath', sym:'Bath', unit:'x', def:1, M:0 }
+    ]
+  },
+  phys: {
+    adv: [
+      { id:'neomag', name:'Neodymium Magnet', sym:'N/S', unit:'x', def:1, M:0 },
+      { id:'supercond', name:'YBCO Superconductor', sym:'YBCO', unit:'x', def:1, M:0 },
+      { id:'LN2', name:'Liquid Nitrogen', sym:'LN₂', unit:'mL', def:40, M:28.8 },
+      { id:'ferrofluid', name:'Ferrofluid', sym:'FF', unit:'mL', def:15, M:1.0 },
+      { id:'coil', name:'Copper Coil', sym:'Coil', unit:'x', def:1, M:0 },
+      { id:'prism', name:'Flint Glass Prism', sym:'Prism', unit:'x', def:1, M:0 },
+      { id:'laser', name:'Green Laser (532nm)', sym:'Laser', unit:'x', def:1, M:0 },
+      { id:'tesla', name:'Tesla Coil', sym:'TC', unit:'x', def:1, M:0 },
+      { id:'xenon', name:'Xenon Tube', sym:'Xe', unit:'x', def:1, M:0 },
+      { id:'am241', name:'Americium-241', sym:'Am²⁴¹', unit:'x', def:1, M:0 },
+      { id:'lead_brick', name:'Lead Brick', sym:'Pb', unit:'x', def:1, M:0 }
+    ],
+    daily: [
+      { id:'battery9v', name:'9V Battery', sym:'9V', unit:'x', def:1, M:0 },
+      { id:'wire', name:'Copper Wire', sym:'Cu', unit:'x', def:1, M:0 },
+      { id:'iron_nail', name:'Iron Nail', sym:'Fe', unit:'x', def:1, M:0 },
+      { id:'water_glass', name:'Glass of Water', sym:'H₂O', unit:'mL', def:100, M:55.5 },
+      { id:'balloon', name:'Rubber Balloon', sym:'Bal', unit:'x', def:1, M:0 },
+      { id:'wool', name:'Wool Cloth', sym:'Wool', unit:'x', def:1, M:0 },
+      { id:'can', name:'Soda Can', sym:'Al', unit:'x', def:1, M:0 },
+      { id:'ramp', name:'Inclined Ramp', sym:'Ramp', unit:'x', def:1, M:0 },
+      { id:'marble', name:'Steel Marble', sym:'Fe', unit:'g', def:20, M:1.0 },
+      { id:'led_bulb', name:'LED Bulb', sym:'LED', unit:'x', def:1, M:0 }
+    ],
+    tools: [
+      { id:'multimeter', name:'Multimeter', sym:'V/A', unit:'x', def:1, M:0 },
+      { id:'geiger', name:'Geiger Counter', sym:'CPM', unit:'x', def:1, M:0 },
+      { id:'vacuum', name:'Vacuum Pump', sym:'VAC', unit:'x', def:1, M:0 }
+    ]
+  }
+};
+
+const PRESETS = {
+  chem: [
+    { name: '— Quick Demo Presets —', items: [] },
+    { name: 'Baking Soda + Vinegar (CO₂)', items: ['baking_soda','vinegar','dish_soap'] },
+    { name: 'Elephant Toothpaste (H₂O₂ + KI)', items: ['H2O2_30','KI','dish_soap'] },
+    { name: 'Cola & Mentos Geyser', items: ['cola','mentos'] },
+    { name: 'Sodium + Water (Exothermic)', items: ['Na','H2O','PHTH'] },
+    { name: 'Blood Red Complex (FeCl₃ + KSCN)', items: ['FeCl3','KSCN'] },
+    { name: 'Luminol Chemiluminescence', items: ['Luminol','h2o2_3','bleach','uv_light'] }
+  ],
+  bio: [
+    { name: '— Quick Demo Presets —', items: [] },
+    { name: 'Elodea Photosynthesis', items: ['elodea','grow_led'] },
+    { name: 'Catalase Enzyme (Liver + H₂O₂)', items: ['liver','h2o2_3'] },
+    { name: 'Yeast Fermentation', items: ['yeast_bio','sugar','incubator'] },
+    { name: 'Strawberry DNA Extraction', items: ['strawberry','dish_soap','alcohol'] }
+  ],
+  phys: [
+    { name: '— Quick Demo Presets —', items: [] },
+    { name: 'Laser & Flint Prism', items: ['laser','prism'] },
+    { name: 'Meissner Levitation (YBCO + LN₂)', items: ['supercond','neomag','LN2'] },
+    { name: 'Ferrofluid Field Spikes', items: ['ferrofluid','neomag'] },
+    { name: 'Tesla Coil + Xenon Tube', items: ['tesla','xenon'] },
+    { name: 'Static Balloon & Soda Can', items: ['balloon','wool','can'] },
+    { name: 'Inclined Ramp & Marble', items: ['ramp','marble'] }
+  ]
+};
+
+// ===== STATE =====
+const state = {
+  lab: 'chem',
+  cat: 'adv',
+  search: '',
+  bench: [],
+  temp: 25.0,
+  targetTemp: 25.0,
+  ph: 7.0,
+  rate: 0.0,
+  pressure: 1.0,
+  hazard: 1,
+  envTemp: 25,
+  envParam2: 10,
+  envParam3: 'air',
+  primaryOn: false,
+  stirPulse: 0,
+  audioOn: false,
+  particles: [],
+  graphHist: [],
+  logs: [],
+  trials: [],
+  simTime: 0,
+  effect: 'none',
+  liquidCol: 'rgba(30, 58, 95, 0.14)'
+};
+
+// ===== AUDIO SYNTH =====
+let audioCtx = null;
+function playTone(freq = 520, dur = 0.06) {
+  if (!state.audioOn) return;
+  try {
+    if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+    const osc = audioCtx.createOscillator();
+    const g = audioCtx.createGain();
+    osc.type = 'sine';
+    osc.frequency.value = freq;
+    g.gain.setValueAtTime(0.03, audioCtx.currentTime);
+    g.gain.exponentialRampToValueAtTime(0.0001, audioCtx.currentTime + dur);
+    osc.connect(g); g.connect(audioCtx.destination);
+    osc.start(); osc.stop(audioCtx.currentTime + dur);
+  } catch (e) {}
+}
+
+// ===== HELPERS =====
+function showToast(msg) {
+  const el = document.getElementById('toast');
+  if (!el) return;
+  el.textContent = msg;
+  el.classList.add('show');
+  clearTimeout(showToast._t);
+  showToast._t = setTimeout(() => el.classList.remove('show'), 2100);
+}
+function addLog(text) {
+  const time = new Date().toLocaleTimeString();
+  state.logs.unshift({ time, text });
+  if (state.logs.length > 40) state.logs.pop();
+  document.getElementById('logList').innerHTML = state.logs
+    .map(l => `<div class="log-entry"><div class="log-time">${l.time}</div><div>${l.text}</div></div>`).join('');
+}
+function findItemById(id) {
+  for (const lab of ['chem','bio','phys']) {
+    for (const cat of ['adv','daily','tools']) {
+      const f = CATALOG[lab][cat].find(i => i.id === id);
+      if (f) return f;
+    }
+  }
+  return null;
+}
+function hasId(id) { return state.bench.some(b => b.id === id); }
+
+// ===== UI RENDERING =====
+function renderPresets() {
+  document.getElementById('presetSelect').innerHTML =
+    PRESETS[state.lab].map((p, i) => `<option value="${i}">${p.name}</option>`).join('');
+}
+function renderShelf() {
+  const q = state.search.trim().toLowerCase();
+  const items = CATALOG[state.lab][state.cat].filter(i =>
+    !q || i.name.toLowerCase().includes(q) || i.sym.toLowerCase().includes(q)
+  );
+  const grid = document.getElementById('shelfGrid');
+  grid.innerHTML = items.map(it => `
+    <div class="mat-card" draggable="true" data-id="${it.id}">
+      <div class="mat-top">
+        <span class="mat-sym">${it.sym}</span>
+        <span class="mat-amt">${it.def}${it.unit}</span>
+      </div>
+      <div class="mat-name">${it.name}</div>
+    </div>
+  `).join('');
+  grid.querySelectorAll('.mat-card').forEach(card => {
+    card.addEventListener('click', () => addToBench(card.dataset.id));
+    card.addEventListener('dragstart', e => e.dataTransfer.setData('text/plain', card.dataset.id));
+  });
+}
+function addToBench(id) {
+  const meta = findItemById(id);
+  if (!meta) return;
+  const ex = state.bench.find(b => b.id === id);
+  if (ex) ex.amount = Math.min(200, ex.amount + (meta.unit === 'x' ? 1 : 10));
+  else state.bench.push({ ...meta, amount: meta.def, molarity: meta.M || 1.0 });
+  if (id === 'microscope') state.primaryOn = true;
+  playTone(620, 0.05);
+  addLog(`Added ${meta.name} (${meta.sym}) to ${state.lab.toUpperCase()} chamber.`);
+  renderChamber();
+  evaluate();
+}
+function renderChamber() {
+  document.getElementById('chamberCount').textContent = `${state.bench.length} items`;
+  const list = document.getElementById('chamberList');
+  if (!state.bench.length) {
+    list.innerHTML = `<div style="font-size:11px; color:var(--text-muted); padding:2px 0;">Vessel is empty. Click or drag items from the left shelf.</div>`;
+    return;
+  }
+  list.innerHTML = state.bench.map((b, i) => `
+    <div class="chamber-item">
+      <div style="font-weight:600; color:var(--text);">${b.name}</div>
+      <div style="display:flex; align-items:center; gap:4px;">
+        <button class="btn" style="padding:1px 6px;" onclick="adjAmt(${i}, -5)">-</button>
+        <input type="range" min="1" max="150" value="${Math.min(150, b.amount)}" oninput="setAmt(${i}, this.value)">
+        <button class="btn" style="padding:1px 6px;" onclick="adjAmt(${i}, 5)">+</button>
+        <span style="min-width:38px; text-align:right; font-family:var(--font-mono);">${b.amount}${b.unit}</span>
+      </div>
+     ${b.unit === 'mL'
+        ? `<input class="molar-input" type="number" step="0.1" min="0.1" max="18" value="${b.molarity}" title="Molarity (M)" onchange="setMol(${i}, this.value)">`
+        : `<span style="font-size:10px; color:var(--text-muted);">${b.unit === 'g' ? (currentLang === 'zh' ? '固體' : 'solid') : (currentLang === 'zh' ? '器材' : 'tool')}</span>`}
+      <button class="btn btn-danger" style="padding:1px 6px;" onclick="removeBench(${i})">×</button>
+    </div>
+  `).join('');
+}
+window.adjAmt = (i, d) => { state.bench[i].amount = Math.max(1, state.bench[i].amount + d); renderChamber(); evaluate(); };
+window.setAmt = (i, v) => { state.bench[i].amount = Number(v); renderChamber(); evaluate(); };
+window.setMol = (i, v) => { state.bench[i].molarity = Math.max(0.1, Number(v) || 1); evaluate(); };
+window.removeBench = (i) => { state.bench.splice(i, 1); renderChamber(); evaluate(); };
+
+// ===== SCIENTIFIC EVALUATOR (CORRECTED SCIENCE & HAZARD RATINGS) =====
+function evaluate() {
+  let eq = 'No active reaction or physical law selected.';
+  let obs = 'Add materials or apparatus from the shelf to observe live telemetry and governing principles.';
+  let hazard = 1;
+  let hazardReason = 'Safe baseline conditions. Standard lab goggles recommended.';
+  let status = 'Idle — Ready';
+  let tag = 'STANDBY';
+  let enthalpy = '0.0 kJ/mol';
+  let spont = 'Neutral';
+  let rate = 0;
+  let tDelta = 0;
+  let ph = 7.0;
+  let effect = 'none';
+  let liquidCol = 'rgba(30, 58, 95, 0.14)';
+
+  const phItems = state.bench.filter(b => typeof b.ph === 'number' && b.unit !== 'x');
+  if (phItems.length) ph = phItems.reduce((a, b) => a + b.ph, 0) / phItems.length;
+
+  if (state.lab === 'chem') {
+    // 1. CRITICAL SAFETY: Bleach + Acid (Toxic Chlorine Gas)
+    if (hasId('bleach') && (hasId('HCl') || hasId('vinegar') || hasId('H2SO4') || hasId('lemon'))) {
+      eq = 'NaClO(aq) + 2HCl(aq) → NaCl(aq) + H₂O(l) + Cl₂(g)↑';
+      obs = 'DANGER: Mixing bleach with acid releases toxic yellow-green chlorine gas (Cl₂). Evacuate and ventilate immediately.';
+      hazard = 10; hazardReason = 'EXTREME HAZARD: Lethal toxic chlorine gas (Cl₂) generation. Never mix bleach with acids.';
+      status = 'TOXIC GAS — Cl₂ RELEASE'; tag = 'LETHAL'; enthalpy = '-45 kJ/mol'; spont = 'Spontaneous';
+      tDelta = 6; rate = 22.0; ph = 3.5; effect = 'bubbles'; liquidCol = 'rgba(132, 204, 22, 0.35)';
+    }
+    // 2. CRITICAL SAFETY: Bleach + Ammonia (Toxic Chloramine Gas)
+    else if (hasId('bleach') && hasId('ammonia')) {
+      eq = 'NaClO(aq) + NH₃(aq) → NaOH(aq) + NH₂Cl(g)↑';
+      obs = 'DANGER: Mixing bleach with ammonia produces toxic chloramine vapor (NH₂Cl), causing severe respiratory damage.';
+      hazard = 9; hazardReason = 'EXTREME HAZARD: Toxic chloramine gas (NH₂Cl). Never mix bleach with ammonia.';
+      status = 'TOXIC GAS — NH₂Cl'; tag = 'CRITICAL'; enthalpy = '-32 kJ/mol'; spont = 'Spontaneous';
+      tDelta = 4; rate = 14.0; ph = 11.8; effect = 'bubbles'; liquidCol = 'rgba(202, 138, 4, 0.25)';
+    }
+    // 3. Sodium + Water
+    else if (hasId('Na') && hasId('H2O')) {
+      eq = '2Na(s) + 2H₂O(l) → 2NaOH(aq) + H₂(g)↑ + Heat';
+      obs = 'Violent exothermic reaction producing caustic NaOH and flammable H₂ gas. Phenolphthalein turns pink in basic solution.';
+      hazard = 8; hazardReason = 'Flammable H₂ gas, violent exothermic heat, and corrosive NaOH splash hazard.';
+      status = 'Exothermic Reaction — H₂ Gas'; tag = 'ACTIVE'; enthalpy = '-368 kJ/mol (per 2 mol Na)'; spont = 'Spontaneous';
+      tDelta = 42; rate = 18.5; ph = 13.2; effect = 'sparks'; liquidCol = hasId('PHTH') ? 'rgba(190, 24, 93, 0.32)' : 'rgba(148, 163, 184, 0.25)';
+    }
+    // 4. Elephant Toothpaste (30% H2O2 + KI)
+    else if (hasId('H2O2_30') && hasId('KI')) {
+      eq = '2H₂O₂(aq) —[I⁻ catalyst]→ 2H₂O(l) + O₂(g)↑ + Heat';
+      obs = 'Iodide ions catalyze rapid decomposition of 30% H₂O₂ (via IO⁻ intermediate), releasing hot steam and oxygen foam.';
+      hazard = 7; hazardReason = '30% H₂O₂ is a strong oxidizer/corrosive; rapid hot steam eruption hazard.';
+      status = 'Catalytic Decomposition'; tag = 'EXOTHERMIC'; enthalpy = '-196 kJ/mol (per 2 mol H₂O₂)'; spont = 'Catalyzed';
+      tDelta = 34; rate = 24.0; effect = 'foam'; liquidCol = 'rgba(202, 138, 4, 0.22)';
+    }
+    // 5. Baking Soda + Vinegar
+    else if (hasId('baking_soda') && hasId('vinegar')) {
+      eq = 'NaHCO₃(s) + CH₃COOH(aq) → CH₃COONa(aq) + H₂O(l) + CO₂(g)↑';
+      obs = 'Endothermic acid-base reaction absorbs heat from the surroundings (temperature drops) while releasing CO₂ gas.';
+      hazard = 2; hazardReason = 'Low-risk classroom demonstration. Eye protection still recommended.';
+      status = 'Acid-Base Effervescence'; tag = 'ENDOTHERMIC'; enthalpy = '+28 kJ/mol (endothermic)'; spont = 'Spontaneous';
+      tDelta = -4.5; rate = 12.2; ph = 5.2; effect = hasId('dish_soap') ? 'foam' : 'bubbles'; liquidCol = 'rgba(59, 130, 246, 0.16)';
+    }
+    // 6. Cola + Mentos
+    else if (hasId('cola') && hasId('mentos')) {
+      eq = 'CO₂(aq) —[Nucleation sites]→ CO₂(g)↑';
+      obs = 'Physical degassing: microscopic pores on Mentos lower the barrier for CO₂ bubble nucleation, causing a rapid geyser.';
+      hazard = 2; hazardReason = 'Safe physical reaction; sticky splash hazard.';
+      status = 'Physical Degassing Geyser'; tag = 'PHYSICAL'; enthalpy = '0.0 kJ/mol'; spont = 'Spontaneous';
+      rate = 28.0; ph = 2.6; effect = 'geyser'; liquidCol = 'rgba(120, 53, 15, 0.35)';
+    }
+    // 7. FeCl3 + KSCN
+    else if (hasId('FeCl3') && hasId('KSCN')) {
+      eq = 'Fe³⁺(aq) + SCN⁻(aq) ⇌ [Fe(SCN)]²⁺(aq)';
+      obs = 'Reversible ligand-binding equilibrium forming a deep blood-red iron(III) thiocyanate complex.';
+      hazard = 4; hazardReason = 'Ferric chloride is corrosive and stains skin/clothing.';
+      status = 'Equilibrium Complex'; tag = 'EQUILIBRIUM'; enthalpy = '-12 kJ/mol'; spont = 'Reversible';
+      tDelta = 1.0; rate = 1.2; ph = 3.1; liquidCol = 'rgba(185, 28, 28, 0.45)';
+    }
+    // 8. Luminol
+    else if (hasId('Luminol') && (hasId('h2o2_3') || hasId('H2O2_30'))) {
+      eq = 'Luminol + H₂O₂ —[Ox]→ 3-APA* → 3-APA + hν (425 nm)';
+      obs = 'Chemiluminescence: excited-state 3-aminophthalate relaxes to ground state by emitting visible blue light.';
+      hazard = 4; hazardReason = 'Oxidizers and alkaline solutions require goggles and gloves.';
+      status = 'Chemiluminescence'; tag = 'OPTICAL'; enthalpy = '-290 kJ/mol'; spont = 'Oxidative';
+      rate = 3.4; ph = 10.5; effect = 'bubbles'; liquidCol = 'rgba(30, 64, 175, 0.38)';
+    }
+// 8.5 Dry Ice Sublimation（必須放在 General Mixture 之前）
+    else if (hasId('dry_ice')) {
+      eq = 'CO₂(s) → CO₂(g)↑ (Sublimation)';
+      obs = 'Dry ice sublimates directly from solid to CO₂ gas at −78.5°C without melting into a liquid.';
+      hazard = 4; hazardReason = 'Cryogenic frostbite hazard (−78.5°C); CO₂ gas displaces oxygen in enclosed spaces.';
+      status = 'Sublimation'; tag = 'PHYSICAL'; enthalpy = '+25.2 kJ/mol'; spont = 'Spontaneous';
+      tDelta = -12; rate = 8.0; effect = 'bubbles';
+    }
+    // 9. General Mixture with accurate hazard detection
+    else if (state.bench.length) {
+      eq = state.bench.map(b => b.sym).join(' + ') + ' → Mixture';
+      obs = 'Materials are mixed. Combine compatible reactants or apply heat to trigger a reaction.';
+      if (state.bench.some(b => ['H2SO4','HCl','NaOH','bleach','H2O2_30','PbNO3'].includes(b.id))) {
+        hazard = 7;
+        hazardReason = 'Contains strong acid, strong base, strong oxidizer, or toxic heavy metal salt (Pb²⁺).';
+      } else {
+        hazard = 2;
+        hazardReason = 'Low-risk mixture under ambient conditions.';
+      }
+      status = 'Active Mixture'; tag = 'MIXED'; rate = 0.5; effect = 'bubbles';
+    }
+    if (state.primaryOn) { status += ' + Heat'; }
+  }
+  else if (state.lab === 'bio') {
+    const effTemp = state.envTemp;
+    if (hasId('elodea') && (hasId('grow_led') || state.primaryOn)) {
+      const active = effTemp >= 5 && effTemp <= 42;
+      eq = '6CO₂ + 6H₂O —[Light, Chlorophyll]→ C₆H₁₂O₆ + 6O₂↑';
+      obs = active
+        ? 'Photosynthesis active. Oxygen bubbles rise from the Elodea leaf under illumination.'
+        : `Photosynthesis inhibited: temperature (${effTemp}°C) is outside optimal enzyme range (5–42°C).`;
+      hazard = 1; status = active ? 'Photosynthesis Active' : 'Enzyme Inhibited'; tag = 'BIO';
+      enthalpy = '+2803 kJ/mol (per mol glucose)'; spont = 'Light-Driven';
+      rate = active ? 8.4 * Math.max(0.2, 1 - Math.abs(effTemp - 25) / 25) : 0.0;
+      effect = active ? 'bubbles' : 'none'; liquidCol = 'rgba(21, 128, 61, 0.22)';
+    } else if ((hasId('liver') || hasId('potato') || hasId('catalase')) && hasId('h2o2_3')) {
+      const denatured = effTemp >= 60;
+      eq = '2H₂O₂ —[Catalase]→ 2H₂O + O₂↑';
+      obs = denatured
+        ? `Catalase DENATURED at ${effTemp}°C! High heat permanently unfolded the enzyme active site, stopping O₂ production.`
+        : 'Catalase enzyme rapidly decomposes hydrogen peroxide into water and oxygen foam (optimal ~37°C).';
+      hazard = 2; status = denatured ? 'Enzyme Denatured' : 'Enzyme Catalysis'; tag = 'ENZYME';
+      enthalpy = '-196 kJ/mol (per 2 mol H₂O₂)'; spont = 'Catalyzed';
+      tDelta = denatured ? 0 : 5.5;
+      rate = denatured ? 0.0 : 15.8 * Math.max(0.15, 1 - Math.abs(effTemp - 37) / 40);
+      effect = denatured ? 'none' : 'foam'; liquidCol = 'rgba(180, 83, 9, 0.20)';
+    } else if (hasId('yeast_bio') && hasId('sugar')) {
+      const alive = effTemp >= 10 && effTemp <= 50;
+      eq = 'C₆H₁₂O₆ —[Yeast]→ 2C₂H₅OH + 2CO₂↑ + 2 ATP';
+      obs = alive
+        ? 'Anaerobic fermentation converts sucrose/glucose into ethanol and CO₂ bubbles (optimal ~30–37°C).'
+        : `Yeast inactive or killed at ${effTemp}°C. Fermentation ceases outside 10–50°C.`;
+      hazard = 1; status = alive ? 'Fermentation Active' : 'Yeast Inactive'; tag = 'BIO';
+      enthalpy = '-72 kJ/mol (approx.)'; spont = 'Metabolic';
+      tDelta = alive ? 2.0 : 0;
+      rate = alive ? 6.5 * Math.max(0.2, 1 - Math.abs(effTemp - 35) / 28) : 0.0;
+      effect = alive ? 'bubbles' : 'none';
+    } else if (hasId('strawberry') && hasId('alcohol')) {
+      eq = 'Cell Lysis (Soap) → DNA Precipitation (Cold Ethanol/IPA)';
+      obs = 'Detergent disrupts lipid membranes while cold alcohol precipitates visible white DNA strands.';
+      hazard = 3; hazardReason = 'Rubbing alcohol (IPA) is flammable; keep away from heat and flames.';
+      status = 'DNA Extraction'; tag = 'GENETICS'; rate = 2.5;
+    } else if (state.bench.length) {
+      eq = 'Biological Sample Prepared';
+      obs = state.primaryOn ? 'Microscope view enabled: inspect cellular boundaries and nuclei.' : 'Click Microscope View below the canvas to inspect cells.';
+      hazard = 1; status = 'Sample Ready'; tag = 'BIO';
+    }
+  }
+  else if (state.lab === 'phys') {
+    if (hasId('laser') && hasId('prism')) {
+      eq = 'n₁ sin(θ₁) = n₂ sin(θ₂) (Snell’s Law)';
+      obs = 'A monochromatic 532 nm green laser refracts (bends) at both air-glass interfaces. Note: full rainbow dispersion requires polychromatic white light.';
+      hazard = 2; hazardReason = 'Laser hazard: never aim laser beams directly into eyes.';
+      status = 'Optical Refraction'; tag = 'OPTICS'; rate = 3.0; effect = 'prism';
+    } else if (hasId('supercond') && hasId('neomag')) {
+      if (hasId('LN2')) {
+        eq = 'B = 0 inside SC (Meissner Effect, T < Tc ≈ 92 K)';
+        obs = 'Liquid nitrogen cools YBCO below its critical temperature (Tc ≈ −181°C), enabling quantum flux pinning and stable levitation.';
+        hazard = 6; hazardReason = 'CRYOGENIC HAZARD: Liquid nitrogen (−196°C) causes severe frostbite and displaces oxygen in enclosed spaces.';
+        status = 'Meissner Levitation (Cooled)'; tag = 'EM'; tDelta = -18; rate = 9.5; effect = 'levitate';
+      } else {
+        eq = 'T > Tc (No Superconductivity at Room Temp)';
+        obs = 'Room temperature exceeds YBCO critical temperature (92 K / −181°C). Add Liquid Nitrogen (LN₂) to trigger Meissner levitation.';
+        hazard = 2; hazardReason = 'Strong neodymium magnet pinch hazard.';
+        status = 'Requires LN₂ Cooling'; tag = 'WARM'; tDelta = 0; rate = 0; effect = 'none';
+      }
+    } else if (hasId('ferrofluid') && hasId('neomag')) {
+      eq = 'Rosensweig Instability: Magnetic force > Surface tension + Gravity';
+      obs = 'Magnetic nanoparticles align along magnetic field lines, forming dynamic spiked peaks.';
+      hazard = 2; hazardReason = 'Stains skin/fabric; keep magnet pinch distance safe.';
+      status = 'Ferrofluid Spikes'; tag = 'EM'; rate = 5.4; effect = 'ferro';
+    } else if (hasId('tesla')) {
+      eq = 'V₂ / V₁ ≈ N₂ / N₁ (Resonant Transformer)';
+      obs = 'High-frequency high-voltage discharge ionizes air and excites nearby xenon gas tubes.';
+      hazard = 6; hazardReason = 'High-voltage arc, RF interference, and ozone production.';
+      status = 'Plasma Discharge'; tag = 'HV'; tDelta = 4.0; rate = 15.0; effect = 'tesla';
+    } else if (hasId('ramp') && hasId('marble')) {
+      const ang = (state.envParam2 / 50) * 45 + 10;
+      const a = ((5 / 7) * 9.81 * Math.sin(ang * Math.PI / 180)).toFixed(2);
+      eq = `a = (5/7)·g·sin(${ang.toFixed(0)}°) = ${a} m/s²`;
+      obs = `Solid steel sphere rolling without slipping accelerates at ${a} m/s² (accounting for rotational inertia I = 2/5 mr²).`;
+      hazard = 1; status = 'Rolling Kinematics'; tag = 'MECH'; rate = parseFloat(a); effect = 'ramp';
+    } else if (hasId('am241')) {
+      hazard = hasId('lead_brick') ? 4 : 7;
+      hazardReason = hasId('lead_brick')
+        ? 'Lead shielding attenuates low-energy gamma rays; α particles are stopped easily by air/paper.'
+        : 'Ionizing radiation source (α / low-energy γ). Never ingest or inhale; maintain safe distance.';
+      eq = '²⁴¹Am → ²³⁷Np + α (5.49 MeV) + γ (59.5 keV)';
+      obs = hasId('lead_brick')
+        ? 'Shielding reduces detected gamma counts per minute.'
+        : 'Geiger counter detects elevated ionizing radiation counts.';
+      status = 'Radiation Source'; tag = 'NUCLEAR'; rate = hasId('lead_brick') ? 1.8 : 14.0;
+    } else if (state.bench.length) {
+      eq = 'Physics Apparatus Mounted';
+      obs = 'Combine compatible items (e.g., Laser + Prism, YBCO + Magnet + LN₂, Ramp + Marble).';
+      status = 'Apparatus Ready'; tag = 'PHYS';
+    }
+  }
+
+  state.targetTemp = state.envTemp + tDelta;
+  state.ph = Math.max(0, Math.min(14, ph));
+  state.rate = rate;
+  state.hazard = hazard;
+  state.pressure = 1.0 + (state.envParam2 - 10) * 0.08 + rate * 0.02;
+  state.effect = effect;
+  state.liquidCol = liquidCol;
+
+  // Update DOM
+  document.getElementById('statusText').textContent = status;
+  document.getElementById('statusTag').textContent = tag;
+  document.getElementById('equationBox').textContent = eq;
+  document.getElementById('enVal').textContent = enthalpy;
+  document.getElementById('spontVal').textContent = spont;
+  document.getElementById('ratePill').textContent = `${(1 + rate * 0.05).toFixed(1)}×`;
+  document.getElementById('obsText').textContent = obs;
+  document.getElementById('phMarker').style.left = `${(state.ph / 14) * 100}%`;
+
+  const hCard = document.getElementById('hazardCard');
+  const hScore = document.getElementById('hazardScore');
+  const hStars = document.getElementById('hazardStars');
+  hCard.className = 'hazard-card ' + (hazard >= 7 ? 'danger' : hazard >= 4 ? 'warn' : 'safe');
+  const hCol = hazard >= 7 ? 'var(--danger)' : hazard >= 4 ? 'var(--warn)' : 'var(--safe)';
+  hScore.style.color = hCol;
+  hStars.style.color = hCol;
+  hScore.textContent = `${hazard} / 10`;
+  hStars.textContent = '★'.repeat(hazard) + '☆'.repeat(10 - hazard);
+  document.getElementById('hazardReason').textContent = hazardReason;
+}
+const simCanvas = document.getElementById('simCanvas');
+const ctx = simCanvas.getContext('2d');
+const graphCanvas = document.getElementById('graphCanvas');
+const gctx = graphCanvas.getContext('2d');
+
+function resizeCanvases() {
+  const wrap = document.getElementById('canvasWrap');
+  if (wrap) {
+    simCanvas.width = wrap.clientWidth;
+    simCanvas.height = wrap.clientHeight;
+  }
+  if (graphCanvas.parentElement) {
+    graphCanvas.width = Math.max(260, graphCanvas.parentElement.clientWidth - 24);
+    graphCanvas.height = 220;
+  }
+}
+window.addEventListener('resize', resizeCanvases);
+
+function spawnParticle(type, cx, bottomY) {
+  state.particles.push({
+    type,
+    x: cx + (Math.random() - 0.5) * 110,
+    y: type === 'geyser' ? bottomY - 90 : bottomY - 22 - Math.random() * 40,
+    vx: (Math.random() - 0.5) * (type === 'sparks' ? 4.5 : 1.3),
+    vy: type === 'geyser' ? -(5.5 + Math.random() * 4) : -(1.2 + Math.random() * 2.0),
+    r: type === 'foam' ? 7 + Math.random() * 8 : 2.5 + Math.random() * 3,
+    life: 1.0,
+    col: type === 'sparks' ? '#b45309' : type === 'foam' ? '#e5e7eb' : '#64748b'
+  });
+  if (state.particles.length > 130) state.particles.shift();
+}
+
+function drawVessel(w, h, t) {
+  const cx = w / 2;
+  const bottomY = h - 42;
+  const vesselW = Math.min(220, w * 0.45);
+  const vesselH = Math.min(200, h * 0.56);
+  const vx = cx - vesselW / 2;
+  const vy = bottomY - vesselH;
+
+  // Bio Microscope view
+  if (state.lab === 'bio' && state.primaryOn) {
+    ctx.save();
+    const rad = Math.min(w, h) * 0.35;
+    ctx.beginPath(); ctx.arc(cx, h / 2 - 8, rad, 0, Math.PI * 2);
+    ctx.fillStyle = '#f0fdf4'; ctx.fill();
+    ctx.lineWidth = 4; ctx.strokeStyle = '#374151'; ctx.stroke();
+    ctx.clip();
+    for (let i = 0; i < 12; i++) {
+      const px = cx + Math.sin(i * 1.9 + t * 0.25) * (rad * 0.65);
+      const py = h / 2 - 8 + Math.cos(i * 2.3 + t * 0.2) * (rad * 0.55);
+      ctx.beginPath(); ctx.ellipse(px, py, 22, 13, i * 0.4, 0, Math.PI * 2);
+      ctx.fillStyle = '#dcfce7'; ctx.fill();
+      ctx.strokeStyle = '#15803d'; ctx.lineWidth = 1.2; ctx.stroke();
+      ctx.beginPath(); ctx.arc(px + 3, py, 3.5, 0, Math.PI * 2);
+      ctx.fillStyle = '#166534'; ctx.fill();
+    }
+    ctx.restore();
+    return;
+  }
+
+  // Physics visuals
+  if (state.lab === 'phys' && ['prism','levitate','ferro','tesla','ramp'].includes(state.effect)) {
+    const eff = state.effect;
+    if (eff === 'prism') {
+      ctx.strokeStyle = '#15803d'; ctx.lineWidth = 3;
+      ctx.beginPath(); ctx.moveTo(cx - 170, bottomY - 88); ctx.lineTo(cx - 32, bottomY - 88); ctx.stroke();
+      const cols = ['#b91c1c','#d97706','#ca8a04','#15803d','#1d4ed8','#6d28d9'];
+      cols.forEach((c, i) => {
+        ctx.strokeStyle = c; ctx.lineWidth = 2.5;
+        ctx.beginPath(); ctx.moveTo(cx + 28, bottomY - 88); ctx.lineTo(cx + 180, bottomY - 125 + i * 14); ctx.stroke();
+      });
+      ctx.fillStyle = 'rgba(226,232,240,0.45)'; ctx.strokeStyle = '#475569'; ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.moveTo(cx, bottomY - 160); ctx.lineTo(cx - 62, bottomY - 35); ctx.lineTo(cx + 62, bottomY - 35); ctx.closePath();
+      ctx.fill(); ctx.stroke();
+      return;
+    }
+    if (eff === 'levitate') {
+      ctx.fillStyle = '#334155'; ctx.roundRect(cx - 65, bottomY - 24, 130, 24, 4); ctx.fill();
+      const hy = bottomY - 72 + Math.sin(t * 2.5) * 6;
+      ctx.fillStyle = '#cbd5e1'; ctx.strokeStyle = '#475569'; ctx.lineWidth = 1.5;
+      ctx.roundRect(cx - 28, hy, 56, 20, 3); ctx.fill(); ctx.stroke();
+      ctx.fillStyle = '#b91c1c'; ctx.fillRect(cx - 28, hy, 28, 20);
+      return;
+    }
+    if (eff === 'ferro') {
+      ctx.fillStyle = '#1f2937'; ctx.beginPath(); ctx.ellipse(cx, bottomY - 14, 62, 16, 0, 0, Math.PI * 2); ctx.fill();
+      for (let i = -4; i <= 4; i++) {
+        const sx = cx + i * 12;
+        const sh = 30 + Math.sin(t * 3 + i) * 9 + (4 - Math.abs(i)) * 7;
+        ctx.beginPath(); ctx.moveTo(sx - 5, bottomY - 14); ctx.lineTo(sx, bottomY - 14 - sh); ctx.lineTo(sx + 5, bottomY - 14); ctx.closePath();
+        ctx.fill();
+      }
+      return;
+    }
+    if (eff === 'tesla') {
+      ctx.fillStyle = '#475569'; ctx.fillRect(cx - 20, bottomY - 110, 40, 110);
+      ctx.beginPath(); ctx.arc(cx, bottomY - 125, 28, 0, Math.PI * 2); ctx.fillStyle = '#94a3b8'; ctx.fill();
+      for (let a = 0; a < 4; a++) {
+        ctx.strokeStyle = '#1e3a5f'; ctx.lineWidth = 1.8;
+        ctx.beginPath(); ctx.moveTo(cx, bottomY - 125);
+        let ax = cx, ay = bottomY - 125;
+        for (let s = 1; s <= 4; s++) {
+          ax += (Math.random() - 0.5) * 40 + (a - 1.5) * 16;
+          ay += (Math.random() - 0.5) * 28;
+          ctx.lineTo(ax, ay);
+        }
+        ctx.stroke();
+      }
+      return;
+    }
+    if (eff === 'ramp') {
+      const ang = ((state.envParam2 / 50) * 45 + 10) * Math.PI / 180;
+      const len = 220;
+      const rx = cx - len / 2;
+      ctx.strokeStyle = '#475569'; ctx.lineWidth = 6;
+      ctx.beginPath(); ctx.moveTo(rx, bottomY - Math.sin(ang) * len); ctx.lineTo(rx + Math.cos(ang) * len, bottomY); ctx.stroke();
+      const prog = (t * 0.55) % 1;
+      const mx = rx + Math.cos(ang) * len * prog;
+      const my = (bottomY - Math.sin(ang) * len) + Math.sin(ang) * len * prog - 11;
+      ctx.fillStyle = '#1e3a5f'; ctx.beginPath(); ctx.arc(mx, my, 10, 0, Math.PI * 2); ctx.fill();
+      return;
+    }
+  }
+
+ // Standard Borosilicate Beaker (Distinguish Liquids vs Solids)
+  const liquids = state.bench.filter(b => b.unit === 'mL');
+  const solids = state.bench.filter(b => b.unit === 'g');
+
+  // 1. 只有液體 (mL) 才會產生水位
+  const totalVol = liquids.reduce((sum, b) => sum + b.amount, 0);
+  const liqH = liquids.length === 0 ? 0 : Math.min(vesselH - 22, 34 + totalVol * 0.65);
+
+  if (liqH > 0) {
+    ctx.save();
+    ctx.beginPath();
+    ctx.roundRect(vx + 4, bottomY - liqH, vesselW - 8, liqH - 2, { tl: 2, tr: 2, br: 14, bl: 14 });
+    ctx.fillStyle = state.liquidCol;
+    ctx.fill();
+    ctx.strokeStyle = 'rgba(30,58,95,0.35)';
+    ctx.lineWidth = 1.5;
+    ctx.beginPath();
+    for (let x = vx + 6; x < vx + vesselW - 6; x += 6) {
+      const wave = Math.sin(x * 0.06 + t * (2.5 + state.stirPulse * 7)) * (1.5 + state.stirPulse * 3);
+      if (x === vx + 6) ctx.moveTo(x, bottomY - liqH + wave);
+      else ctx.lineTo(x, bottomY - liqH + wave);
+    }
+    ctx.stroke();
+    ctx.restore();
+  }
+
+// 2. 固體 (g) 繪製於燒杯底部（支援熔化與昇華相變化）
+  if (solids.length > 0) {
+    ctx.save();
+    solids.forEach((s, idx) => {
+      const count = Math.min(8, Math.max(2, Math.round(s.amount / 3)));
+
+      // 判斷相變化狀態
+      const isDryIceSubliming = (s.id === 'dry_ice' && state.temp > -78.5);
+      const isNaMelted = (s.id === 'Na' && state.temp >= 97.8);
+      const isSugarMelted = (s.id === 'sugar' && state.temp >= 160);
+      const isMelted = isNaMelted || isSugarMelted;
+
+      // 依材料與相態決定顏色
+      let fill = '#94a3b8';
+      if (['baking_soda', 'salt', 'sugar', 'dry_ice', 'mentos'].includes(s.id)) fill = '#f8fafc';
+      else if (s.id === 'potato') fill = '#eab308';
+      else if (s.id === 'liver') fill = '#991b1b';
+      else if (s.id === 'strawberry') fill = '#e11d48';
+      else if (s.id === 'elodea') fill = '#15803d';
+      else if (s.id === 'yeast_bio') fill = '#d97706';
+
+      if (isNaMelted) fill = '#cbd5e1';      // 熔融銀色金屬液滴
+      if (isSugarMelted) fill = '#d97706';   // 熔化焦糖色糖漿
+
+      ctx.fillStyle = fill;
+      ctx.strokeStyle = 'rgba(15, 23, 42, 0.45)';
+      ctx.lineWidth = 1;
+
+      for (let k = 0; k < count; k++) {
+        const seed = (idx + 1) * 13 + k * 7;
+        const ox = ((seed * 29) % Math.max(20, Math.floor(vesselW - 44))) + 22;
+        const oy = ((seed * 11) % 14) + 6;
+        const px = vx + ox;
+        const py = bottomY - oy;
+
+        if (isMelted) {
+          // 熔化：畫成貼在杯底的扁平液滴（熔池）
+          ctx.beginPath();
+          ctx.ellipse(px, bottomY - 4, 10, 4, 0, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.stroke();
+        } else if (isDryIceSubliming) {
+          // 乾冰昇華：隨溫度升高逐漸縮小並變半透明
+          const shrink = Math.max(0.3, 1 - Math.min(0.65, (state.temp + 20) / 140));
+          ctx.globalAlpha = 0.75;
+          ctx.beginPath();
+          ctx.roundRect(px - 6 * shrink, py - 5 * shrink, 12 * shrink, 9 * shrink, 2);
+          ctx.fill();
+          ctx.stroke();
+          ctx.globalAlpha = 1;
+        } else if (['baking_soda', 'salt', 'sugar', 'yeast_bio'].includes(s.id)) {
+          // 粉末 / 結晶顆粒
+          ctx.beginPath();
+          ctx.arc(px, py, 3.5, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.stroke();
+        } else {
+          // 一般固體塊狀 / 切片
+          ctx.beginPath();
+          ctx.roundRect(px - 6, py - 5, 12, 9, 2);
+          ctx.fill();
+          ctx.stroke();
+        }
+      }
+    });
+    ctx.restore();
+  }
+  // Graduation ticks
+  ctx.strokeStyle = '#9ca3af';
+  ctx.lineWidth = 1;
+  for (let i = 1; i <= 4; i++) {
+    const gy = bottomY - (vesselH / 5) * i;
+    ctx.beginPath(); ctx.moveTo(vx + 8, gy); ctx.lineTo(vx + 22, gy); ctx.stroke();
+  }
+// 加熱器 / 本生燈火焰視覺效果
+  const isHeatingNow = (state.lab === 'chem' && state.primaryOn) || (state.lab === 'bio' && hasId('water_bath'));
+  if (isHeatingNow) {
+    ctx.save();
+    const flicker = Math.sin(t * 24) * 3;
+    const baseY = bottomY + 14;
+    // 加熱底座
+    ctx.fillStyle = '#334155';
+    ctx.beginPath();
+    ctx.roundRect(cx - vesselW * 0.38, bottomY + 6, vesselW * 0.76, 8, 3);
+    ctx.fill();
+    // 外焰（橘藍）
+    ctx.fillStyle = state.lab === 'bio' ? 'rgba(220, 38, 38, 0.7)' : 'rgba(59, 130, 246, 0.8)';
+    ctx.beginPath();
+    ctx.moveTo(cx - 18, baseY - 6);
+    ctx.quadraticCurveTo(cx, baseY - 30 - flicker, cx + 18, baseY - 6);
+    ctx.closePath();
+    ctx.fill();
+    // 內焰（黃白）
+    ctx.fillStyle = state.lab === 'bio' ? 'rgba(251, 146, 60, 0.85)' : 'rgba(253, 224, 71, 0.85)';
+    ctx.beginPath();
+    ctx.moveTo(cx - 9, baseY - 6);
+    ctx.quadraticCurveTo(cx, baseY - 20 - flicker * 0.6, cx + 9, baseY - 6);
+    ctx.closePath();
+    ctx.fill();
+    ctx.restore();
+  }
+  // Beaker outline
+  ctx.strokeStyle = '#334155';
+  ctx.lineWidth = 2.5;
+  ctx.beginPath();
+  ctx.moveTo(vx - 4, vy);
+  ctx.lineTo(vx, vy + 6);
+  ctx.lineTo(vx, bottomY - 14);
+  ctx.quadraticCurveTo(vx, bottomY, vx + 14, bottomY);
+  ctx.lineTo(vx + vesselW - 14, bottomY);
+  ctx.quadraticCurveTo(vx + vesselW, bottomY, vx + vesselW, bottomY - 14);
+  ctx.lineTo(vx + vesselW, vy + 6);
+  ctx.lineTo(vx + vesselW + 4, vy);
+  ctx.stroke();
+
+  // Particles
+  // 水沸騰視覺效果（>= 99.5°C）
+  if (liquids.length > 0 && state.temp >= 99.5 && Math.random() < 0.6) {
+    state.particles.push({
+      type: 'boil',
+      x: cx + (Math.random() - 0.5) * (vesselW - 36),
+      y: bottomY - 10,
+      vx: (Math.random() - 0.5) * 0.8,
+      vy: -(2.5 + Math.random() * 2.5),
+      r: 3 + Math.random() * 3.5,
+      life: 0.9,
+      col: 'rgba(148, 163, 184, 0.65)'
+    });
+  }
+  if (state.effect !== 'none' && Math.random() < 0.35) spawnParticle(state.effect, cx, bottomY);
+  state.particles.forEach((p, i) => {
+    p.x += p.vx; p.y += p.vy; p.life -= 0.018;
+    if (p.life <= 0) { state.particles.splice(i, 1); return; }
+    ctx.globalAlpha = Math.max(0, p.life);
+    ctx.fillStyle = p.col;
+    ctx.beginPath(); ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2); ctx.fill();
+  });
+  ctx.globalAlpha = 1;
+}
+
+function drawGraph() {
+  const w = graphCanvas.width, h = graphCanvas.height;
+  gctx.clearRect(0, 0, w, h);
+  gctx.strokeStyle = '#e5e7eb';
+  gctx.lineWidth = 1;
+  for (let i = 1; i < 5; i++) {
+    const y = (h / 5) * i;
+    gctx.beginPath(); gctx.moveTo(0, y); gctx.lineTo(w, y); gctx.stroke();
+  }
+  if (state.graphHist.length < 2) return;
+  const plot = (key, col, maxVal) => {
+    gctx.strokeStyle = col; gctx.lineWidth = 2; gctx.beginPath();
+    state.graphHist.forEach((pt, i) => {
+      const x = (i / 59) * w;
+      const y = h - Math.max(0.05, Math.min(0.95, pt[key] / maxVal)) * h;
+      if (i === 0) gctx.moveTo(x, y); else gctx.lineTo(x, y);
+    });
+    gctx.stroke();
+  };
+  plot('temp', '#b91c1c', 100);
+  plot('rate', '#1e3a5f', 30);
+  plot('phScaled', '#15803d', 100);
+}
+
+let lastGraphTick = 0;
+function loop(ts) {
+  state.simTime = ts / 1000;
+  state.stirPulse *= 0.96;
+  const isHeating = (state.lab === 'chem' && state.primaryOn) || (state.lab === 'bio' && hasId('water_bath'));
+if (isHeating) {
+  // 若有水則維持 100°C 沸點，否則最高可加熱至 350°C（可觀察蔗糖在 160°C 熔化焦糖化）
+  const maxTemp = hasId('H2O') ? 100.0 : 350.0;
+  state.temp = Math.min(maxTemp, state.temp + 0.25);
+} else {
+  state.temp += (state.targetTemp - state.temp) * 0.04;
+}
+
+  document.getElementById('s1Val').textContent = `${state.temp.toFixed(1)} °C`;
+  document.getElementById('s2Val').textContent = state.lab === 'phys' ? `${(state.rate * 0.5).toFixed(2)} V` : `${state.ph.toFixed(2)} pH`;
+  document.getElementById('s3Val').textContent = `${state.rate.toFixed(2)} ${state.lab === 'phys' ? 'u/s' : 'mL/s'}`;
+  document.getElementById('s4Val').textContent = `${state.pressure.toFixed(2)} atm`;
+
+  ctx.clearRect(0, 0, simCanvas.width, simCanvas.height);
+  drawVessel(simCanvas.width, simCanvas.height, state.simTime);
+
+  if (ts - lastGraphTick > 500) {
+    lastGraphTick = ts;
+    state.graphHist.push({ temp: state.temp, rate: state.rate, phScaled: state.ph * 7 });
+    if (state.graphHist.length > 60) state.graphHist.shift();
+    drawGraph();
+  }
+  requestAnimationFrame(loop);
+}
+
+// ===== MYP TRIALS & REPORT =====
+function calcStats(vals) {
+  if (!vals.length) return { mean: null, unc: null };
+  const mean = vals.reduce((a, b) => a + b, 0) / vals.length;
+  const unc = vals.length === 1 ? 0 : (Math.max(...vals) - Math.min(...vals)) / 2;
+  return { mean, unc };
+}
+function renderTrials() {
+  const tbody = document.getElementById('trialTableBody');
+  document.getElementById('trialCountBadge').textContent = `${state.trials.length} / 5`;
+  if (!state.trials.length) {
+    tbody.innerHTML = '<tr><td colspan="8" style="text-align:center; color:var(--text-muted); padding:8px;">No trials recorded yet.</td></tr>';
+    document.getElementById('statTemp').textContent = '-- °C';
+    document.getElementById('statRate').textContent = '--';
+    return;
+  }
+  tbody.innerHTML = state.trials.map((t, i) => `
+    <tr>
+      <td><strong>T${i + 1}</strong></td>
+      <td>${t.lab}</td>
+      <td>${t.temp.toFixed(1)}°C</td>
+      <td>${t.ph}</td>
+      <td>${t.rate.toFixed(2)}</td>
+      <td>${t.pres}</td>
+      <td>${t.risk}/10</td>
+      <td><button class="btn" style="padding:1px 5px; font-size:10px;" onclick="delTrial(${i})">×</button></td>
+    </tr>
+  `).join('');
+  const ts = calcStats(state.trials.map(t => t.temp));
+  const rs = calcStats(state.trials.map(t => t.rate));
+  document.getElementById('statTemp').textContent = `${ts.mean.toFixed(2)} ± ${ts.unc.toFixed(2)} °C`;
+  document.getElementById('statRate').textContent = `${rs.mean.toFixed(2)} ± ${rs.unc.toFixed(2)}`;
+}
+window.delTrial = (i) => { state.trials.splice(i, 1); renderTrials(); saveMypData(); };
+
+function recordTrial() {
+  if (state.trials.length >= 5) { showToast('Maximum 5 trials reached.'); return; }
+  state.trials.push({
+    lab: state.lab.toUpperCase(),
+    temp: state.temp,
+    ph: state.lab === 'phys' ? `${(state.rate * 0.5).toFixed(2)}V` : state.ph.toFixed(2),
+    rate: state.rate,
+    pres: state.pressure.toFixed(2),
+    risk: state.hazard
+  });
+  renderTrials();
+  saveMypData();
+  showToast('Trial snapshot recorded.');
+}
+function exportCsv() {
+  if (!state.trials.length) { showToast('Record at least one trial first.'); return; }
+  const rows = [
+    'Trial,Lab,Temp (C),pH/Voltage,Output Rate,Pressure,Hazard',
+    ...state.trials.map((t, i) => `T${i+1},${t.lab},${t.temp.toFixed(2)},${t.ph},${t.rate.toFixed(2)},${t.pres},${t.risk}/10`)
+  ];
+  const blob = new Blob([rows.join('\n')], { type: 'text/csv;charset=utf-8;' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = 'aetherlab_trials.csv';
+  a.click();
+  showToast('Trials CSV exported.');
+}
+function copyData() {
+  const txt = `AetherLab Summary | Lab: ${state.lab.toUpperCase()} | Temp: ${state.temp.toFixed(1)}°C | pH: ${state.ph.toFixed(2)} | Rate: ${state.rate.toFixed(2)} | Hazard: ${state.hazard}/10 | Items: ${state.bench.map(b => b.name).join(', ') || 'None'}`;
+  const ta = document.createElement('textarea');
+  ta.value = txt; document.body.appendChild(ta); ta.select();
+  try { document.execCommand('copy'); showToast('Data copied to clipboard.'); } catch (e) {}
+  document.body.removeChild(ta);
+}
+function printReport() {
+  const s = (id) => document.getElementById(id)?.value || '—';
+  const ts = calcStats(state.trials.map(t => t.temp));
+  const rs = calcStats(state.trials.map(t => t.rate));
+  const win = window.open('', '_blank', 'width=860,height=700');
+  if (!win) { showToast('Please allow pop-ups to print report.'); return; }
+  win.document.write(`<!DOCTYPE html><html><head><title>${s('repTitle')}</title><style>
+    body{font-family:sans-serif;margin:28px;color:#111827;line-height:1.5}
+    h1{border-bottom:2px solid #1e3a5f;padding-bottom:6px;font-size:20px}
+    .box{background:#f8fafc;border:1px solid #d1d5db;padding:10px;border-radius:4px;margin:8px 0;font-size:12px}
+    table{width:100%;border-collapse:collapse;font-size:11px;margin-top:8px}
+    th,td{border:1px solid #d1d5db;padding:6px;text-align:left}
+    th{background:#f1f5f9}
+  </style></head><body>
+    <button onclick="window.print()" style="float:right;padding:6px 12px;background:#1e3a5f;color:#fff;border:none;border-radius:4px;cursor:pointer;">Print / Save PDF</button>
+    <h1>${s('repTitle')}</h1>
+    <div class="box"><strong>Student:</strong> ${s('repStudent')} | <strong>Class:</strong> ${s('repClass')} | <strong>Date:</strong> ${s('repDate')}</div>
+    <h3>MYP Criterion B: Inquiring &amp; Designing</h3>
+    <div class="box"><strong>Research Question:</strong> ${s('repRQ')}<br><strong>Hypothesis:</strong> ${s('repHyp')}<br><strong>IV:</strong> ${s('repIV')} | <strong>DV:</strong> ${s('repDV')} | <strong>CV:</strong> ${s('repCV')}</div>
+    <h3>Multi-Trial Data Logger</h3>
+    <table><thead><tr><th>#</th><th>Lab</th><th>Temp (°C)</th><th>pH/V</th><th>Rate</th><th>Pressure</th><th>Risk</th></tr></thead>
+    <tbody>${state.trials.map((t,i)=>`<tr><td>T${i+1}</td><td>${t.lab}</td><td>${t.temp.toFixed(1)}</td><td>${t.ph}</td><td>${t.rate.toFixed(2)}</td><td>${t.pres}</td><td>${t.risk}/10</td></tr>`).join('')}</tbody></table>
+    <div class="box"><strong>Mean Temp ± Unc:</strong> ${ts.mean!==null?`${ts.mean.toFixed(2)} ± ${ts.unc.toFixed(2)} °C`:'—'} | <strong>Mean Output ± Unc:</strong> ${rs.mean!==null?`${rs.mean.toFixed(2)} ± ${rs.unc.toFixed(2)}`:'—'}</div>
+    <h3>MYP Criterion C: Conclusion &amp; Evaluation</h3>
+    <div class="box">${s('repConc')}</div>
+  </body></html>`);
+  win.document.close();
+}
+
+// ===== 完整繁體中文翻譯系統（支援靜態 + 動態內容）=====
+const ZH_DICT = {
+  // --- 頂部與環境選項 ---
+  '250 mL Borosilicate Vessel': '250 mL 硼矽酸鹽玻璃容器',
+  'Reaction Vessel & Telemetry Bench': '反應容器與遙測實驗台',
+  'Air (21% O₂)': '空氣 (21% O₂)',
+  'Pure O₂': '純氧 (O₂)',
+  'Inert CO₂': '惰性二氧化碳 (CO₂)',
+  'Dark / UV Shield': '黑暗 / 遮光環境',
+  '0 items': '0 項',
+  'tool': '器材',
+  'solid': '固體',
+  'Idle — Ready': '待機中 — 準備就緒',
+  'Idle — Ready for Experiment': '待機中 — 準備開始實驗',
+  'STANDBY': '待機',
+  'ACTIVE': '進行中',
+  'EXOTHERMIC': '放熱',
+  'ENDOTHERMIC': '吸熱',
+  'PHYSICAL': '物理變化',
+  'EQUILIBRIUM': '平衡',
+  'OPTICAL': '光學',
+  'MIXED': '混合',
+  'BIO': '生物',
+  'ENZYME': '酵素',
+  'GENETICS': '遺傳',
+  'OPTICS': '光學',
+  'EM': '電磁',
+  'HV': '高壓',
+  'MECH': '力學',
+  'NUCLEAR': '核能',
+  'PHYS': '物理',
+  'WARM': '過溫',
+  'LETHAL': '劇毒致命',
+  'CRITICAL': '極度危險',
+  'Neutral': '中性 / 無',
+  'Spontaneous': '自發反應',
+  'Catalyzed': '催化反應',
+  'Reversible': '可逆反應',
+  'Oxidative': '氧化反應',
+  'Light-Driven': '光驅動',
+  'Metabolic': '代謝反應',
+
+  // --- 動作按鈕 ---
+  'Apply Torch / Heat': '加熱 / 點火',
+  'Torch: ON': '加熱：開啟',
+  'Stir / Agitate': '攪拌 / 搖晃',
+  'Microscope View': '顯微鏡檢視',
+  'Microscope: ON': '顯微鏡：開啟',
+  'Agitate Culture': '搖晃培養液',
+  'Pulse Beam': '脈衝光束',
+  'Beam: ON': '光束：開啟',
+  'Oscillate': '振盪',
+
+  // --- 快速預設選單 ---
+  '— Quick Demo Presets —': '— 快速示範實驗 —',
+  'Baking Soda + Vinegar (CO₂)': '小蘇打 + 醋（CO₂ 氣體）',
+  'Elephant Toothpaste (H₂O₂ + KI)': '大象牙膏（H₂O₂ + KI）',
+  'Cola & Mentos Geyser': '可樂 + 曼陀珠噴泉',
+  'Sodium + Water (Exothermic)': '鈉 + 水（劇烈放熱）',
+  'Blood Red Complex (FeCl₃ + KSCN)': '血紅色錯合物（FeCl₃ + KSCN）',
+  'Luminol Chemiluminescence': '魯米諾冷光反應',
+  'Elodea Photosynthesis': '水蘊草光合作用',
+  'Catalase Enzyme (Liver + H₂O₂)': '過氧化氫酶（雞肝 + H₂O₂）',
+  'Yeast Fermentation': '酵母菌發酵',
+  'Strawberry DNA Extraction': '草莓 DNA 萃取',
+  'Laser & Flint Prism': '雷射與火石玻璃稜鏡',
+  'Meissner Levitation (YBCO + LN₂)': '邁斯納磁浮（YBCO + 液態氮）',
+  'Ferrofluid Field Spikes': '鐵磁流體磁場尖刺',
+  'Tesla Coil + Xenon Tube': '特斯拉線圈 + 氙氣燈管',
+  'Static Balloon & Soda Can': '靜電氣球與鋁罐',
+  'Inclined Ramp & Marble': '斜面與鋼球運動',
+
+  // --- 化學材料 ---
+  'Water': '水',
+  'Sodium Metal': '金屬鈉',
+  'Hydrochloric Acid': '鹽酸',
+  'Sulfuric Acid': '硫酸',
+  'Sodium Hydroxide': '氫氧化鈉',
+  'Copper(II) Sulfate': '硫酸銅',
+  'Zinc Metal': '金屬鋅',
+  'Magnesium Ribbon': '鎂帶',
+  'Potassium Iodide': '碘化鉀',
+  'Lead(II) Nitrate': '硝酸鉛',
+  'Iron(III) Chloride': '氯化鐵',
+  'Potassium Thiocyanate': '硫氰酸鉀',
+  'Luminol Solution': '魯米諾溶液',
+  'Hydrogen Peroxide 30%': '30% 雙氧水（過氧化氫）',
+  'Phenolphthalein': '酚酞指示劑',
+  'Dry Ice (Solid CO₂)': '乾冰（固態 CO₂）',
+  'Baking Soda': '小蘇打',
+  'White Vinegar': '白醋',
+  'Household Peroxide 3%': '3% 家用雙氧水',
+  'Dish Soap': '洗碗精',
+  'Cola': '可樂',
+  'Mentos': '曼陀珠',
+  'Bleach': '漂白水',
+  'Ammonia': '氨水',
+  'Table Salt': '食鹽',
+  'Lemon Juice': '檸檬汁',
+  'Bunsen Torch': '本生燈 / 加熱槍',
+  'Glass Stirrer': '玻璃攪拌棒',
+  'Electrodes': '電極',
+  'UV Light': '紫外線燈',
+  'pH Strip': 'pH 試紙',
+  'Ice Bath': '冰浴',
+  'Pipette': '滴管',
+  'Mortar & Pestle': '研缽與杵',
+
+  // --- 生物材料 ---
+  'E. coli GFP': '大腸桿菌 (GFP 螢光)',
+  'Bioluminescent Algae': '發光藻類',
+  'Catalase Enzyme': '過氧化氫酶',
+  'Amylase Enzyme': '澱粉酶',
+  'Pepsin Enzyme': '胃蛋白酶',
+  'Nutrient Broth': '營養肉湯',
+  'Nutrient Agar': '營養瓊脂',
+  'Methylene Blue': '亞甲藍染色劑',
+  'Chlorophyll Extract': '葉綠素萃取液',
+  "Baker's Yeast": '烘焙酵母菌',
+  'Raw Potato': '生馬鈴薯',
+  'Strawberry Mash': '草莓泥',
+  'Elodea Plant': '水蘊草',
+  'Chicken Liver': '雞肝',
+  'Milk': '牛奶',
+  'Sugar (Sucrose)': '蔗糖',
+  'Rubbing Alcohol': '藥用異丙醇',
+  'Microscope': '顯微鏡',
+  'Incubator 37°C': '37°C 恆溫培養箱',
+  'Grow LED': '植物生長燈',
+  'UV Lamp': '紫外線燈',
+  'Water Bath': '水浴槽',
+
+  // --- 物理器材 ---
+  'Neodymium Magnet': '釹鐵硼強力磁鐵',
+  'YBCO Superconductor': 'YBCO 超導體',
+  'Liquid Nitrogen': '液態氮',
+  'Ferrofluid': '鐵磁流體',
+  'Copper Coil': '銅線圈',
+  'Flint Glass Prism': '火石玻璃稜鏡',
+  'Green Laser (532nm)': '綠光雷射 (532nm)',
+  'Tesla Coil': '特斯拉線圈',
+  'Xenon Tube': '氙氣放電管',
+  'Americium-241': '鋂-241 放射源',
+  'Lead Brick': '鉛磚（屏蔽）',
+  '9V Battery': '9V 電池',
+  'Copper Wire': '銅線',
+  'Iron Nail': '鐵釘',
+  'Glass of Water': '一杯水',
+  'Rubber Balloon': '橡膠氣球',
+  'Wool Cloth': '羊毛布',
+  'Soda Can': '鋁罐',
+  'Inclined Ramp': '斜面軌道',
+  'Steel Marble': '鋼球',
+  'LED Bulb': 'LED 燈泡',
+  'Multimeter': '三用電表',
+  'Geiger Counter': '蓋格計數器',
+  'Vacuum Pump': '真空幫浦',
+
+  // --- 常見提示與安全警告 ---
+  'No trials recorded yet.': '尚未記錄任何試驗。',
+  'Vessel is empty. Click or drag items from the left shelf.': '容器是空的。請從左側材料架點擊或拖曳項目加入。',
+  'Safe baseline conditions. Standard lab goggles recommended.': '安全的基準環境。建議配戴基本護目鏡。',
+  'No active reaction or physical law selected.': '尚未選擇反應或物理定律。',
+  'Add materials or apparatus from the shelf to observe live telemetry and governing principles.': '請從左側加入材料或器材，以觀察即時遙測數據與科學原理。',
+  'Vessel is empty. Add chemicals, biological samples, or physics apparatus to begin live simulation.': '容器是空的。請加入化學試劑、生物樣本或物理器材以開始模擬。',
+  'TOXIC GAS — Cl₂ RELEASE': '毒氣警報 — 釋放氯氣 (Cl₂)',
+  'EXTREME HAZARD: Lethal toxic chlorine gas (Cl₂) generation. Never mix bleach with acids.': '極度危險：產生致命的劇毒氯氣 (Cl₂)。嚴禁將漂白水與酸性物質混合。',
+  'TOXIC GAS — NH₂Cl': '毒氣警報 — 釋放氯胺 (NH₂Cl)',
+  'EXTREME HAZARD: Toxic chloramine vapor (NH₂Cl). Never mix bleach with ammonia.': '極度危險：產生劇毒氯胺氣體 (NH₂Cl)。嚴禁將漂白水與氨水混合。',
+  'Exothermic Reaction — H₂ Gas': '放熱反應 — 產生氫氣 (H₂)',
+  'Catalytic Decomposition': '催化分解反應',
+  'Acid-Base Effervescence': '酸鹼中和冒泡',
+  'Physical Degassing Geyser': '物理脫氣噴泉',
+  'Equilibrium Complex': '平衡錯合物反應',
+  'Chemiluminescence': '化學冷光反應',
+  'Active Mixture': '混合中',
+  'Photosynthesis Active': '光合作用進行中',
+  'Enzyme Inhibited': '酵素活性受抑制',
+  'Enzyme Denatured': '酵素已變性失活',
+  'Enzyme Catalysis': '酵素催化反應',
+  'Fermentation Active': '發酵作用進行中',
+  'Yeast Inactive': '酵母菌未活化 / 已死亡',
+  'DNA Extraction': 'DNA 萃取',
+  'Sample Ready': '樣本已就緒',
+  'Optical Refraction': '光學折射',
+  'Meissner Levitation (Cooled)': '邁斯納磁浮（已冷卻）',
+  'Requires LN₂ Cooling': '需要液態氮冷卻',
+  'Ferrofluid Spikes': '鐵磁流體尖刺',
+  'Plasma Discharge': '電漿放電',
+  'Rolling Kinematics': '斜面滾動運動學',
+  'Radiation Source': '游離輻射源',
+  'Apparatus Ready': '器材已就緒',
+  'Trial snapshot recorded.': '已記錄本次試驗數據快照。',
+  'Maximum 5 trials reached.': '已達最多 5 次試驗上限。',
+  'Record at least one trial first.': '請先記錄至少一筆試驗數據。',
+  'Trials CSV exported.': '已匯出試驗 CSV 檔案。',
+    'Data copied to clipboard.': '已複製數據到剪貼簿。',
+  'Clear Saved': '清除存檔',
+};
+
+const origTextMap = new WeakMap();
+
+function translateTextNode(node) {
+  if (!node || node.nodeType !== 3) return;
+  const raw = node.nodeValue;
+  if (!raw || !raw.trim()) return;
+
+  if (currentLang === 'zh') {
+    if (!origTextMap.has(node)) origTextMap.set(node, raw);
+    const trimmed = raw.trim();
+    if (ZH_DICT[trimmed]) {
+      node.nodeValue = raw.replace(trimmed, ZH_DICT[trimmed]);
+      return;
+    }
+    if (/^\d+\s+items$/.test(trimmed)) {
+      node.nodeValue = raw.replace('items', '項');
+    } else if (trimmed.endsWith(' + Heat')) {
+      const base = trimmed.replace(' + Heat', '');
+      node.nodeValue = (ZH_DICT[base] || base) + ' + 加熱';
+    }
+  } else if (origTextMap.has(node)) {
+    node.nodeValue = origTextMap.get(node);
+  }
+}
+
+function translateDOM(root = document.body) {
+  const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, null);
+  let node;
+  while ((node = walker.nextNode())) {
+    translateTextNode(node);
+  }
+}
+
+const i18nObserver = new MutationObserver(mutations => {
+  if (currentLang !== 'zh') return;
+  for (const m of mutations) {
+    if (m.type === 'childList') {
+      m.addedNodes.forEach(n => {
+        if (n.nodeType === 3) translateTextNode(n);
+        else if (n.nodeType === 1 && n.id !== 'simCanvas' && n.id !== 'graphCanvas') translateDOM(n);
+      });
+    } else if (m.type === 'characterData') {
+      translateTextNode(m.target);
+    }
+  }
+});
+
+function updateLabActionLabels() {
+  const p = document.getElementById('primaryActionBtn');
+  const s = document.getElementById('secondaryActionBtn');
+  if (state.lab === 'chem') {
+    p.textContent = state.primaryOn ? 'Torch: ON' : 'Apply Torch / Heat';
+    s.textContent = 'Stir / Agitate';
+  }
+  if (state.lab === 'bio') {
+    p.textContent = state.primaryOn ? 'Microscope: ON' : 'Microscope View';
+    s.textContent = 'Agitate Culture';
+  }
+  if (state.lab === 'phys') {
+    p.textContent = state.primaryOn ? 'Beam: ON' : 'Pulse Beam';
+    s.textContent = 'Oscillate';
+  }
+}
+
+function applyLang(lang) {
+  currentLang = lang;
+  document.getElementById('langToggleBtn').textContent = lang === 'en' ? '繁體中文' : 'English';
+  document.querySelectorAll('[data-i18n]').forEach(el => {
+    const k = el.dataset.i18n;
+    if (I18N[lang][k]) el.textContent = I18N[lang][k];
+  });
+  document.querySelectorAll('[data-i18n-placeholder]').forEach(el => {
+    const k = el.dataset.i18nPlaceholder;
+    if (I18N[lang][k]) el.placeholder = I18N[lang][k];
+  });
+  document.getElementById('audioToggleBtn').textContent = state.audioOn ? I18N[lang].audio_on : I18N[lang].audio_off;
+
+  updateLabActionLabels();
+  renderPresets();
+  renderShelf();
+  renderChamber();
+  evaluate();
+  translateDOM(document.body);
+}
+
+// ===== LOCALSTORAGE AUTO-SAVE FOR MYP REPORT & TRIALS =====
+const SAVE_KEY = 'aetherlab_myp_save_v1';
+const REPORT_FIELDS = ['repStudent', 'repClass', 'repDate', 'repTitle', 'repRQ', 'repHyp', 'repIV', 'repDV', 'repCV', 'repConc'];
+
+function saveMypData() {
+  try {
+    const fields = {};
+    REPORT_FIELDS.forEach(id => {
+      const el = document.getElementById(id);
+      if (el) fields[id] = el.value;
+    });
+    localStorage.setItem(SAVE_KEY, JSON.stringify({ fields, trials: state.trials }));
+  } catch (e) {}
+}
+
+function loadMypData() {
+  try {
+    const raw = localStorage.getItem(SAVE_KEY);
+    if (!raw) return;
+    const data = JSON.parse(raw);
+    if (data.fields) {
+      REPORT_FIELDS.forEach(id => {
+        const el = document.getElementById(id);
+        if (el && data.fields[id] !== undefined) el.value = data.fields[id];
+      });
+    }
+    if (Array.isArray(data.trials)) {
+      state.trials = data.trials;
+      renderTrials();
+    }
+  } catch (e) {}
+}
+
+REPORT_FIELDS.forEach(id => {
+  const el = document.getElementById(id);
+  if (el) el.addEventListener('input', saveMypData);
+});
+
+// ===== EVENT WIRING =====
+document.querySelectorAll('.lab-tab').forEach(btn => {
+  btn.addEventListener('click', () => {
+    document.querySelectorAll('.lab-tab').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    state.lab = btn.dataset.lab;
+    state.bench = [];
+    state.primaryOn = false;
+    updateLabActionLabels();
+    renderPresets(); renderShelf(); renderChamber(); evaluate();
+  });
+});
+document.querySelectorAll('.shelf-tab').forEach(btn => {
+  btn.addEventListener('click', () => {
+    document.querySelectorAll('.shelf-tab').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    state.cat = btn.dataset.cat;
+    renderShelf();
+  });
+});
+document.querySelectorAll('.m-tab').forEach(btn => {
+  btn.addEventListener('click', () => {
+    document.querySelectorAll('.m-tab').forEach(b => b.classList.remove('active'));
+    document.querySelectorAll('.m-pane').forEach(p => p.classList.remove('active'));
+    btn.classList.add('active');
+    document.getElementById(`pane-${btn.dataset.mtab}`).classList.add('active');
+    if (btn.dataset.mtab === 'graph') resizeCanvases();
+  });
+});
+document.getElementById('shelfSearch').addEventListener('input', e => { state.search = e.target.value; renderShelf(); });
+document.getElementById('presetSelect').addEventListener('change', e => {
+  const p = PRESETS[state.lab][e.target.value];
+  if (!p || !p.items.length) return;
+  state.bench = [];
+  p.items.forEach(id => addToBench(id));
+  e.target.value = 0;
+});
+document.getElementById('copyDataBtn').addEventListener('click', copyData);
+document.getElementById('langToggleBtn').addEventListener('click', () => applyLang(currentLang === 'en' ? 'zh' : 'en'));
+document.getElementById('audioToggleBtn').addEventListener('click', () => {
+  state.audioOn = !state.audioOn;
+  document.getElementById('audioToggleBtn').textContent = state.audioOn ? I18N[currentLang].audio_on : I18N[currentLang].audio_off;
+});
+document.getElementById('primaryActionBtn').addEventListener('click', () => {
+  state.primaryOn = !state.primaryOn;
+  updateLabActionLabels();
+  evaluate();
+});
+document.getElementById('secondaryActionBtn').addEventListener('click', () => { state.stirPulse = 1.0; playTone(440, 0.06); });
+document.getElementById('clearBenchBtn').addEventListener('click', () => { state.bench = []; state.particles = []; state.primaryOn = false; updateLabActionLabels(); renderChamber(); evaluate(); });
+document.getElementById('clearLogBtn').addEventListener('click', () => { state.logs = []; document.getElementById('logList').innerHTML = ''; });
+document.getElementById('envTemp').addEventListener('input', e => { state.envTemp = Number(e.target.value); document.getElementById('envTempVal').textContent = `${state.envTemp} °C`; evaluate(); });
+document.getElementById('envParam2').addEventListener('input', e => { state.envParam2 = Number(e.target.value); document.getElementById('envParam2Val').textContent = `${(state.envParam2 / 10).toFixed(1)} atm`; evaluate(); });
+
+const wrap = document.getElementById('canvasWrap');
+wrap.addEventListener('dragover', e => { e.preventDefault(); wrap.classList.add('drag-over'); });
+wrap.addEventListener('dragleave', () => wrap.classList.remove('drag-over'));
+wrap.addEventListener('drop', e => {
+  e.preventDefault();
+  wrap.classList.remove('drag-over');
+  const id = e.dataTransfer.getData('text/plain');
+  if (id) addToBench(id);
+});
+
+document.getElementById('btnRecordTrial').addEventListener('click', recordTrial);
+document.getElementById('btnClearTrials').addEventListener('click', () => { state.trials = []; renderTrials(); saveMypData(); });
+const clearSaveBtn = document.getElementById('btnClearSave');
+if (clearSaveBtn) {
+  clearSaveBtn.addEventListener('click', () => {
+    localStorage.removeItem(SAVE_KEY);
+    REPORT_FIELDS.forEach(id => {
+      const el = document.getElementById(id);
+      if (el) el.value = id === 'repDate' ? new Date().toISOString().split('T')[0] : '';
+    });
+    state.trials = [];
+    renderTrials();
+    showToast(currentLang === 'zh' ? '已清除本機存檔' : 'Saved data cleared.');
+  });
+}
+document.getElementById('btnExportCsv').addEventListener('click', exportCsv);
+document.getElementById('btnPrintReport').addEventListener('click', printReport);
+
+// ===== INIT =====
+window.addEventListener('load', () => {
+  document.getElementById('repDate').value = new Date().toISOString().split('T')[0];
+  loadMypData();
+  resizeCanvases();
+  renderPresets();
+  renderShelf();
+  renderChamber();
+  updateLabActionLabels();
+  evaluate();
+  addLog('AetherLab initialized (offline academic edition).');
+  i18nObserver.observe(document.body, { childList: true, subtree: true, characterData: true });
+  requestAnimationFrame(loop);
+});
+</script>
+</body>
+</html>
