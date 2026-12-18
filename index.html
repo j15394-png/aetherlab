@@ -1110,7 +1110,6 @@ const CATALOG = {
       { id:'sugar', name:'Sugar (Sucrose)', sym:'Sug', ph:7.0, unit:'g', def:10, M:0.5 },
       { id:'alcohol', name:'Rubbing Alcohol', sym:'IPA', ph:7.0, unit:'mL', def:25, M:12.0 },
       { id:'dish_soap', name:'Dish Soap', sym:'Soap', ph:9.0, unit:'mL', def:5, M:0.5 },
-      // 補上這一行：
       { id:'h2o2_3', name:'Household Peroxide 3%', sym:'3% H₂O₂', ph:5.0, unit:'mL', def:40, M:0.9 }
     ],
     tools: [
@@ -1339,7 +1338,6 @@ function evaluate() {
   if (phItems.length) ph = phItems.reduce((a, b) => a + b.ph, 0) / phItems.length;
 
   if (state.lab === 'chem') {
-    // 1. CRITICAL SAFETY: Bleach + Acid (Toxic Chlorine Gas)
     if (hasId('bleach') && (hasId('HCl') || hasId('vinegar') || hasId('H2SO4') || hasId('lemon'))) {
       eq = 'NaClO(aq) + 2HCl(aq) → NaCl(aq) + H₂O(l) + Cl₂(g)↑';
       obs = 'DANGER: Mixing bleach with acid releases toxic yellow-green chlorine gas (Cl₂). Evacuate and ventilate immediately.';
@@ -1347,7 +1345,6 @@ function evaluate() {
       status = 'TOXIC GAS — Cl₂ RELEASE'; tag = 'LETHAL'; enthalpy = '-45 kJ/mol'; spont = 'Spontaneous';
       tDelta = 6; rate = 22.0; ph = 3.5; effect = 'bubbles'; liquidCol = 'rgba(132, 204, 22, 0.35)';
     }
-    // 2. CRITICAL SAFETY: Bleach + Ammonia (Toxic Chloramine Gas)
     else if (hasId('bleach') && hasId('ammonia')) {
       eq = 'NaClO(aq) + NH₃(aq) → NaOH(aq) + NH₂Cl(g)↑';
       obs = 'DANGER: Mixing bleach with ammonia produces toxic chloramine vapor (NH₂Cl), causing severe respiratory damage.';
@@ -1355,7 +1352,6 @@ function evaluate() {
       status = 'TOXIC GAS — NH₂Cl'; tag = 'CRITICAL'; enthalpy = '-32 kJ/mol'; spont = 'Spontaneous';
       tDelta = 4; rate = 14.0; ph = 11.8; effect = 'bubbles'; liquidCol = 'rgba(202, 138, 4, 0.25)';
     }
-    // 3. Sodium + Water
     else if (hasId('Na') && hasId('H2O')) {
       eq = '2Na(s) + 2H₂O(l) → 2NaOH(aq) + H₂(g)↑ + Heat';
       obs = 'Violent exothermic reaction producing caustic NaOH and flammable H₂ gas. Phenolphthalein turns pink in basic solution.';
@@ -1363,7 +1359,6 @@ function evaluate() {
       status = 'Exothermic Reaction — H₂ Gas'; tag = 'ACTIVE'; enthalpy = '-368 kJ/mol (per 2 mol Na)'; spont = 'Spontaneous';
       tDelta = 42; rate = 18.5; ph = 13.2; effect = 'sparks'; liquidCol = hasId('PHTH') ? 'rgba(190, 24, 93, 0.32)' : 'rgba(148, 163, 184, 0.25)';
     }
-    // 4. Elephant Toothpaste (30% H2O2 + KI)
     else if (hasId('H2O2_30') && hasId('KI')) {
       eq = '2H₂O₂(aq) —[I⁻ catalyst]→ 2H₂O(l) + O₂(g)↑ + Heat';
       obs = 'Iodide ions catalyze rapid decomposition of 30% H₂O₂ (via IO⁻ intermediate), releasing hot steam and oxygen foam.';
@@ -1371,7 +1366,6 @@ function evaluate() {
       status = 'Catalytic Decomposition'; tag = 'EXOTHERMIC'; enthalpy = '-196 kJ/mol (per 2 mol H₂O₂)'; spont = 'Catalyzed';
       tDelta = 34; rate = 24.0; effect = 'foam'; liquidCol = 'rgba(202, 138, 4, 0.22)';
     }
-    // 5. Baking Soda + Vinegar
     else if (hasId('baking_soda') && hasId('vinegar')) {
       eq = 'NaHCO₃(s) + CH₃COOH(aq) → CH₃COONa(aq) + H₂O(l) + CO₂(g)↑';
       obs = 'Endothermic acid-base reaction absorbs heat from the surroundings (temperature drops) while releasing CO₂ gas.';
@@ -1379,7 +1373,6 @@ function evaluate() {
       status = 'Acid-Base Effervescence'; tag = 'ENDOTHERMIC'; enthalpy = '+28 kJ/mol (endothermic)'; spont = 'Spontaneous';
       tDelta = -4.5; rate = 12.2; ph = 5.2; effect = hasId('dish_soap') ? 'foam' : 'bubbles'; liquidCol = 'rgba(59, 130, 246, 0.16)';
     }
-    // 6. Cola + Mentos
     else if (hasId('cola') && hasId('mentos')) {
       eq = 'CO₂(aq) —[Nucleation sites]→ CO₂(g)↑';
       obs = 'Physical degassing: microscopic pores on Mentos lower the barrier for CO₂ bubble nucleation, causing a rapid geyser.';
@@ -1387,7 +1380,6 @@ function evaluate() {
       status = 'Physical Degassing Geyser'; tag = 'PHYSICAL'; enthalpy = '0.0 kJ/mol'; spont = 'Spontaneous';
       rate = 28.0; ph = 2.6; effect = 'geyser'; liquidCol = 'rgba(120, 53, 15, 0.35)';
     }
-    // 7. FeCl3 + KSCN
     else if (hasId('FeCl3') && hasId('KSCN')) {
       eq = 'Fe³⁺(aq) + SCN⁻(aq) ⇌ [Fe(SCN)]²⁺(aq)';
       obs = 'Reversible ligand-binding equilibrium forming a deep blood-red iron(III) thiocyanate complex.';
@@ -1395,7 +1387,6 @@ function evaluate() {
       status = 'Equilibrium Complex'; tag = 'EQUILIBRIUM'; enthalpy = '-12 kJ/mol'; spont = 'Reversible';
       tDelta = 1.0; rate = 1.2; ph = 3.1; liquidCol = 'rgba(185, 28, 28, 0.45)';
     }
-    // 8. Luminol
     else if (hasId('Luminol') && (hasId('h2o2_3') || hasId('H2O2_30'))) {
       eq = 'Luminol + H₂O₂ —[Ox]→ 3-APA* → 3-APA + hν (425 nm)';
       obs = 'Chemiluminescence: excited-state 3-aminophthalate relaxes to ground state by emitting visible blue light.';
@@ -1403,7 +1394,6 @@ function evaluate() {
       status = 'Chemiluminescence'; tag = 'OPTICAL'; enthalpy = '-290 kJ/mol'; spont = 'Oxidative';
       rate = 3.4; ph = 10.5; effect = 'bubbles'; liquidCol = 'rgba(30, 64, 175, 0.38)';
     }
-// 8.5 Dry Ice Sublimation（必須放在 General Mixture 之前）
     else if (hasId('dry_ice')) {
       eq = 'CO₂(s) → CO₂(g)↑ (Sublimation)';
       obs = 'Dry ice sublimates directly from solid to CO₂ gas at −78.5°C without melting into a liquid.';
@@ -1411,7 +1401,6 @@ function evaluate() {
       status = 'Sublimation'; tag = 'PHYSICAL'; enthalpy = '+25.2 kJ/mol'; spont = 'Spontaneous';
       tDelta = -12; rate = 8.0; effect = 'bubbles';
     }
-    // 9. General Mixture with accurate hazard detection
     else if (state.bench.length) {
       eq = state.bench.map(b => b.sym).join(' + ') + ' → Mixture';
       obs = 'Materials are mixed. Combine compatible reactants or apply heat to trigger a reaction.';
@@ -1676,7 +1665,7 @@ function drawVessel(w, h, t) {
     }
   }
 
- // Standard Borosilicate Beaker (Distinguish Liquids vs Solids)
+  // Standard Borosilicate Beaker (Distinguish Liquids vs Solids)
   const liquids = state.bench.filter(b => b.unit === 'mL');
   const solids = state.bench.filter(b => b.unit === 'g');
 
@@ -1684,37 +1673,65 @@ function drawVessel(w, h, t) {
   const totalVol = liquids.reduce((sum, b) => sum + b.amount, 0);
   const liqH = liquids.length === 0 ? 0 : Math.min(vesselH - 22, 34 + totalVol * 0.65);
 
+  const hasWater = liquids.some(b => b.id === 'H2O' || b.id === 'water_glass');
+  const isFrozen = hasWater && state.temp <= 0;
+
   if (liqH > 0) {
     ctx.save();
     ctx.beginPath();
     ctx.roundRect(vx + 4, bottomY - liqH, vesselW - 8, liqH - 2, { tl: 2, tr: 2, br: 14, bl: 14 });
-    ctx.fillStyle = state.liquidCol;
-    ctx.fill();
-    ctx.strokeStyle = 'rgba(30,58,95,0.35)';
-    ctx.lineWidth = 1.5;
-    ctx.beginPath();
-    for (let x = vx + 6; x < vx + vesselW - 6; x += 6) {
-      const wave = Math.sin(x * 0.06 + t * (2.5 + state.stirPulse * 7)) * (1.5 + state.stirPulse * 3);
-      if (x === vx + 6) ctx.moveTo(x, bottomY - liqH + wave);
-      else ctx.lineTo(x, bottomY - liqH + wave);
+    if (isFrozen) {
+      // 結冰狀態：冰藍色固體、停止波動並加上冰晶紋理
+      ctx.fillStyle = 'rgba(186, 230, 253, 0.82)';
+      ctx.fill();
+      ctx.strokeStyle = 'rgba(14, 165, 233, 0.75)';
+      ctx.lineWidth = 2;
+      ctx.stroke();
+
+      // 冰塊裂紋 / 反光線
+      ctx.strokeStyle = 'rgba(255, 255, 255, 0.8)';
+      ctx.lineWidth = 1.6;
+      const iceTop = bottomY - liqH;
+      ctx.beginPath();
+      ctx.moveTo(vx + vesselW * 0.2, iceTop + 10);
+      ctx.lineTo(vx + vesselW * 0.4, iceTop + liqH * 0.35);
+      ctx.lineTo(vx + vesselW * 0.3, iceTop + liqH * 0.6);
+      ctx.moveTo(vx + vesselW * 0.72, iceTop + 8);
+      ctx.lineTo(vx + vesselW * 0.56, iceTop + liqH * 0.45);
+      ctx.stroke();
+
+      // 表面結霜與「FROZEN / 結冰」標籤
+      ctx.fillStyle = '#0369a1';
+      ctx.font = 'bold 11px ui-monospace, SFMono-Regular, Menlo, monospace';
+      ctx.textAlign = 'center';
+      ctx.fillText(currentLang === 'zh' ? '❄ 已結冰 (ICE)' : '❄ FROZEN (ICE)', cx, iceTop + Math.max(18, liqH * 0.5));
+    } else {
+      ctx.fillStyle = state.liquidCol;
+      ctx.fill();
+      ctx.strokeStyle = 'rgba(30,58,95,0.35)';
+      ctx.lineWidth = 1.5;
+      ctx.beginPath();
+      for (let x = vx + 6; x < vx + vesselW - 6; x += 6) {
+        const wave = Math.sin(x * 0.06 + t * (2.5 + state.stirPulse * 7)) * (1.5 + state.stirPulse * 3);
+        if (x === vx + 6) ctx.moveTo(x, bottomY - liqH + wave);
+        else ctx.lineTo(x, bottomY - liqH + wave);
+      }
+      ctx.stroke();
     }
-    ctx.stroke();
     ctx.restore();
   }
 
-// 2. 固體 (g) 繪製於燒杯底部（支援熔化與昇華相變化）
+  // 2. 固體 (g) 繪製於燒杯底部（支援熔化與昇華相變化）
   if (solids.length > 0) {
     ctx.save();
     solids.forEach((s, idx) => {
       const count = Math.min(8, Math.max(2, Math.round(s.amount / 3)));
 
-      // 判斷相變化狀態
       const isDryIceSubliming = (s.id === 'dry_ice' && state.temp > -78.5);
       const isNaMelted = (s.id === 'Na' && state.temp >= 97.8);
       const isSugarMelted = (s.id === 'sugar' && state.temp >= 160);
       const isMelted = isNaMelted || isSugarMelted;
 
-      // 依材料與相態決定顏色
       let fill = '#94a3b8';
       if (['baking_soda', 'salt', 'sugar', 'dry_ice', 'mentos'].includes(s.id)) fill = '#f8fafc';
       else if (s.id === 'potato') fill = '#eab308';
@@ -1723,8 +1740,8 @@ function drawVessel(w, h, t) {
       else if (s.id === 'elodea') fill = '#15803d';
       else if (s.id === 'yeast_bio') fill = '#d97706';
 
-      if (isNaMelted) fill = '#cbd5e1';      // 熔融銀色金屬液滴
-      if (isSugarMelted) fill = '#d97706';   // 熔化焦糖色糖漿
+      if (isNaMelted) fill = '#cbd5e1';
+      if (isSugarMelted) fill = '#d97706';
 
       ctx.fillStyle = fill;
       ctx.strokeStyle = 'rgba(15, 23, 42, 0.45)';
@@ -1738,13 +1755,11 @@ function drawVessel(w, h, t) {
         const py = bottomY - oy;
 
         if (isMelted) {
-          // 熔化：畫成貼在杯底的扁平液滴（熔池）
           ctx.beginPath();
           ctx.ellipse(px, bottomY - 4, 10, 4, 0, 0, Math.PI * 2);
           ctx.fill();
           ctx.stroke();
         } else if (isDryIceSubliming) {
-          // 乾冰昇華：隨溫度升高逐漸縮小並變半透明
           const shrink = Math.max(0.3, 1 - Math.min(0.65, (state.temp + 20) / 140));
           ctx.globalAlpha = 0.75;
           ctx.beginPath();
@@ -1753,13 +1768,11 @@ function drawVessel(w, h, t) {
           ctx.stroke();
           ctx.globalAlpha = 1;
         } else if (['baking_soda', 'salt', 'sugar', 'yeast_bio'].includes(s.id)) {
-          // 粉末 / 結晶顆粒
           ctx.beginPath();
           ctx.arc(px, py, 3.5, 0, Math.PI * 2);
           ctx.fill();
           ctx.stroke();
         } else {
-          // 一般固體塊狀 / 切片
           ctx.beginPath();
           ctx.roundRect(px - 6, py - 5, 12, 9, 2);
           ctx.fill();
@@ -1769,6 +1782,7 @@ function drawVessel(w, h, t) {
     });
     ctx.restore();
   }
+
   // Graduation ticks
   ctx.strokeStyle = '#9ca3af';
   ctx.lineWidth = 1;
@@ -1776,25 +1790,23 @@ function drawVessel(w, h, t) {
     const gy = bottomY - (vesselH / 5) * i;
     ctx.beginPath(); ctx.moveTo(vx + 8, gy); ctx.lineTo(vx + 22, gy); ctx.stroke();
   }
-// 加熱器 / 本生燈火焰視覺效果
+
+  // 加熱器 / 本生燈火焰視覺效果
   const isHeatingNow = (state.lab === 'chem' && state.primaryOn) || (state.lab === 'bio' && hasId('water_bath'));
   if (isHeatingNow) {
     ctx.save();
     const flicker = Math.sin(t * 24) * 3;
     const baseY = bottomY + 14;
-    // 加熱底座
     ctx.fillStyle = '#334155';
     ctx.beginPath();
     ctx.roundRect(cx - vesselW * 0.38, bottomY + 6, vesselW * 0.76, 8, 3);
     ctx.fill();
-    // 外焰（橘藍）
     ctx.fillStyle = state.lab === 'bio' ? 'rgba(220, 38, 38, 0.7)' : 'rgba(59, 130, 246, 0.8)';
     ctx.beginPath();
     ctx.moveTo(cx - 18, baseY - 6);
     ctx.quadraticCurveTo(cx, baseY - 30 - flicker, cx + 18, baseY - 6);
     ctx.closePath();
     ctx.fill();
-    // 內焰（黃白）
     ctx.fillStyle = state.lab === 'bio' ? 'rgba(251, 146, 60, 0.85)' : 'rgba(253, 224, 71, 0.85)';
     ctx.beginPath();
     ctx.moveTo(cx - 9, baseY - 6);
@@ -1803,6 +1815,7 @@ function drawVessel(w, h, t) {
     ctx.fill();
     ctx.restore();
   }
+
   // 即時酒精溫度計（繪製在燒杯右側）
   {
     const tx = vx + vesselW + 26;
@@ -1810,11 +1823,10 @@ function drawVessel(w, h, t) {
     const tBot = bottomY - 12;
     const tH = tBot - tTop;
     const clampedT = Math.max(-20, Math.min(200, state.temp));
-    const ratio = (clampedT + 20) / 220; // -20°C ~ 200°C
+    const ratio = (clampedT + 20) / 220;
     const fillH = Math.max(4, ratio * (tH - 8));
 
     ctx.save();
-    // 玻璃管外框
     ctx.fillStyle = '#f8fafc';
     ctx.strokeStyle = '#475569';
     ctx.lineWidth = 1.8;
@@ -1823,7 +1835,6 @@ function drawVessel(w, h, t) {
     ctx.fill();
     ctx.stroke();
 
-    // 底部球泡
     const bulbColor = state.temp >= 99.5 ? '#dc2626' : state.temp >= 60 ? '#ea580c' : state.temp <= 0 ? '#2563eb' : '#ef4444';
     ctx.fillStyle = bulbColor;
     ctx.beginPath();
@@ -1833,13 +1844,11 @@ function drawVessel(w, h, t) {
     ctx.lineWidth = 1.5;
     ctx.stroke();
 
-    // 液柱
     ctx.fillStyle = bulbColor;
     ctx.beginPath();
     ctx.roundRect(tx - 2.5, tBot - fillH, 5, fillH + 4, 2);
     ctx.fill();
 
-    // 刻度與即時溫度文字
     ctx.fillStyle = '#334155';
     ctx.font = 'bold 10px ui-monospace, SFMono-Regular, Menlo, monospace';
     ctx.textAlign = 'left';
@@ -1867,8 +1876,7 @@ function drawVessel(w, h, t) {
   ctx.stroke();
 
   // Particles
-  // 水沸騰視覺效果（>= 99.5°C）
-  if (liquids.length > 0 && state.temp >= 99.5 && Math.random() < 0.6) {
+  if (!isFrozen && liquids.length > 0 && state.temp >= 99.5 && Math.random() < 0.6) {
     state.particles.push({
       type: 'boil',
       x: cx + (Math.random() - 0.5) * (vesselW - 36),
@@ -1880,7 +1888,6 @@ function drawVessel(w, h, t) {
       col: 'rgba(148, 163, 184, 0.65)'
     });
   }
-  // 溫度連動反應速率（溫度越高，氣泡/粒子生成越快）
   const tempFactor = Math.max(0.25, Math.min(2.8, (state.temp + 10) / 35));
   const spawnProb = Math.min(0.95, 0.35 * tempFactor);
   if (state.effect !== 'none' && Math.random() < spawnProb) spawnParticle(state.effect, cx, bottomY);
@@ -1923,13 +1930,12 @@ function loop(ts) {
   state.simTime = ts / 1000;
   state.stirPulse *= 0.96;
   const isHeating = (state.lab === 'chem' && state.primaryOn) || (state.lab === 'bio' && hasId('water_bath'));
-if (isHeating) {
-  // 若有水則維持 100°C 沸點，否則最高可加熱至 350°C（可觀察蔗糖在 160°C 熔化焦糖化）
-  const maxTemp = hasId('H2O') ? 100.0 : 350.0;
-  state.temp = Math.min(maxTemp, state.temp + 0.25);
-} else {
-  state.temp += (state.targetTemp - state.temp) * 0.04;
-}
+  if (isHeating) {
+    const maxTemp = hasId('H2O') ? 100.0 : 350.0;
+    state.temp = Math.min(maxTemp, state.temp + 0.25);
+  } else {
+    state.temp += (state.targetTemp - state.temp) * 0.04;
+  }
 
   document.getElementById('s1Val').textContent = `${state.temp.toFixed(1)} °C`;
   document.getElementById('s2Val').textContent = state.lab === 'phys' ? `${(state.rate * 0.5).toFixed(2)} V` : `${state.ph.toFixed(2)} pH`;
@@ -2048,7 +2054,6 @@ function printReport() {
 
 // ===== 完整繁體中文翻譯系統（支援靜態 + 動態內容）=====
 const ZH_DICT = {
-  // --- 頂部與環境選項 ---
   '250 mL Borosilicate Vessel': '250 mL 硼矽酸鹽玻璃容器',
   'Reaction Vessel & Telemetry Bench': '反應容器與遙測實驗台',
   'Air (21% O₂)': '空氣 (21% O₂)',
@@ -2087,8 +2092,6 @@ const ZH_DICT = {
   'Oxidative': '氧化反應',
   'Light-Driven': '光驅動',
   'Metabolic': '代謝反應',
-
-  // --- 動作按鈕 ---
   'Apply Torch / Heat': '加熱 / 點火',
   'Torch: ON': '加熱：開啟',
   'Stir / Agitate': '攪拌 / 搖晃',
@@ -2098,8 +2101,6 @@ const ZH_DICT = {
   'Pulse Beam': '脈衝光束',
   'Beam: ON': '光束：開啟',
   'Oscillate': '振盪',
-
-  // --- 快速預設選單 ---
   '— Quick Demo Presets —': '— 快速示範實驗 —',
   'Baking Soda + Vinegar (CO₂)': '小蘇打 + 醋（CO₂ 氣體）',
   'Elephant Toothpaste (H₂O₂ + KI)': '大象牙膏（H₂O₂ + KI）',
@@ -2117,8 +2118,6 @@ const ZH_DICT = {
   'Tesla Coil + Xenon Tube': '特斯拉線圈 + 氙氣燈管',
   'Static Balloon & Soda Can': '靜電氣球與鋁罐',
   'Inclined Ramp & Marble': '斜面與鋼球運動',
-
-  // --- 化學材料 ---
   'Water': '水',
   'Sodium Metal': '金屬鈉',
   'Hydrochloric Acid': '鹽酸',
@@ -2153,8 +2152,6 @@ const ZH_DICT = {
   'Ice Bath': '冰浴',
   'Pipette': '滴管',
   'Mortar & Pestle': '研缽與杵',
-
-  // --- 生物材料 ---
   'E. coli GFP': '大腸桿菌 (GFP 螢光)',
   'Bioluminescent Algae': '發光藻類',
   'Catalase Enzyme': '過氧化氫酶',
@@ -2177,8 +2174,6 @@ const ZH_DICT = {
   'Grow LED': '植物生長燈',
   'UV Lamp': '紫外線燈',
   'Water Bath': '水浴槽',
-
-  // --- 物理器材 ---
   'Neodymium Magnet': '釹鐵硼強力磁鐵',
   'YBCO Superconductor': 'YBCO 超導體',
   'Liquid Nitrogen': '液態氮',
@@ -2203,8 +2198,6 @@ const ZH_DICT = {
   'Multimeter': '三用電表',
   'Geiger Counter': '蓋格計數器',
   'Vacuum Pump': '真空幫浦',
-
-  // --- 常見提示與安全警告 ---
   'No trials recorded yet.': '尚未記錄任何試驗。',
   'Vessel is empty. Click or drag items from the left shelf.': '容器是空的。請從左側材料架點擊或拖曳項目加入。',
   'Safe baseline conditions. Standard lab goggles recommended.': '安全的基準環境。建議配戴基本護目鏡。',
@@ -2242,7 +2235,7 @@ const ZH_DICT = {
   'Maximum 5 trials reached.': '已達最多 5 次試驗上限。',
   'Record at least one trial first.': '請先記錄至少一筆試驗數據。',
   'Trials CSV exported.': '已匯出試驗 CSV 檔案。',
-    'Data copied to clipboard.': '已複製數據到剪貼簿。',
+  'Data copied to clipboard.': '已複製數據到剪貼簿。',
   'Clear Saved': '清除存檔',
 };
 
