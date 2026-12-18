@@ -1775,7 +1775,33 @@ function drawVessel(w, h, t) {
     const gy = bottomY - (vesselH / 5) * i;
     ctx.beginPath(); ctx.moveTo(vx + 8, gy); ctx.lineTo(vx + 22, gy); ctx.stroke();
   }
-
+// 加熱器 / 本生燈火焰視覺效果
+  const isHeatingNow = (state.lab === 'chem' && state.primaryOn) || (state.lab === 'bio' && hasId('water_bath'));
+  if (isHeatingNow) {
+    ctx.save();
+    const flicker = Math.sin(t * 24) * 3;
+    const baseY = bottomY + 14;
+    // 加熱底座
+    ctx.fillStyle = '#334155';
+    ctx.beginPath();
+    ctx.roundRect(cx - vesselW * 0.38, bottomY + 6, vesselW * 0.76, 8, 3);
+    ctx.fill();
+    // 外焰（橘藍）
+    ctx.fillStyle = state.lab === 'bio' ? 'rgba(220, 38, 38, 0.7)' : 'rgba(59, 130, 246, 0.8)';
+    ctx.beginPath();
+    ctx.moveTo(cx - 18, baseY - 6);
+    ctx.quadraticCurveTo(cx, baseY - 30 - flicker, cx + 18, baseY - 6);
+    ctx.closePath();
+    ctx.fill();
+    // 內焰（黃白）
+    ctx.fillStyle = state.lab === 'bio' ? 'rgba(251, 146, 60, 0.85)' : 'rgba(253, 224, 71, 0.85)';
+    ctx.beginPath();
+    ctx.moveTo(cx - 9, baseY - 6);
+    ctx.quadraticCurveTo(cx, baseY - 20 - flicker * 0.6, cx + 9, baseY - 6);
+    ctx.closePath();
+    ctx.fill();
+    ctx.restore();
+  }
   // Beaker outline
   ctx.strokeStyle = '#334155';
   ctx.lineWidth = 2.5;
@@ -1791,6 +1817,19 @@ function drawVessel(w, h, t) {
   ctx.stroke();
 
   // Particles
+  // 水沸騰視覺效果（>= 99.5°C）
+  if (liquids.length > 0 && state.temp >= 99.5 && Math.random() < 0.6) {
+    state.particles.push({
+      type: 'boil',
+      x: cx + (Math.random() - 0.5) * (vesselW - 36),
+      y: bottomY - 10,
+      vx: (Math.random() - 0.5) * 0.8,
+      vy: -(2.5 + Math.random() * 2.5),
+      r: 3 + Math.random() * 3.5,
+      life: 0.9,
+      col: 'rgba(148, 163, 184, 0.65)'
+    });
+  }
   if (state.effect !== 'none' && Math.random() < 0.35) spawnParticle(state.effect, cx, bottomY);
   state.particles.forEach((p, i) => {
     p.x += p.vx; p.y += p.vy; p.life -= 0.018;
