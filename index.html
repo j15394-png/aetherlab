@@ -1803,6 +1803,55 @@ function drawVessel(w, h, t) {
     ctx.fill();
     ctx.restore();
   }
+  // 即時酒精溫度計（繪製在燒杯右側）
+  {
+    const tx = vx + vesselW + 26;
+    const tTop = vy + 10;
+    const tBot = bottomY - 12;
+    const tH = tBot - tTop;
+    const clampedT = Math.max(-20, Math.min(200, state.temp));
+    const ratio = (clampedT + 20) / 220; // -20°C ~ 200°C
+    const fillH = Math.max(4, ratio * (tH - 8));
+
+    ctx.save();
+    // 玻璃管外框
+    ctx.fillStyle = '#f8fafc';
+    ctx.strokeStyle = '#475569';
+    ctx.lineWidth = 1.8;
+    ctx.beginPath();
+    ctx.roundRect(tx - 5, tTop, 10, tH, 5);
+    ctx.fill();
+    ctx.stroke();
+
+    // 底部球泡
+    const bulbColor = state.temp >= 99.5 ? '#dc2626' : state.temp >= 60 ? '#ea580c' : state.temp <= 0 ? '#2563eb' : '#ef4444';
+    ctx.fillStyle = bulbColor;
+    ctx.beginPath();
+    ctx.arc(tx, tBot + 5, 9, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.strokeStyle = '#475569';
+    ctx.lineWidth = 1.5;
+    ctx.stroke();
+
+    // 液柱
+    ctx.fillStyle = bulbColor;
+    ctx.beginPath();
+    ctx.roundRect(tx - 2.5, tBot - fillH, 5, fillH + 4, 2);
+    ctx.fill();
+
+    // 刻度與即時溫度文字
+    ctx.fillStyle = '#334155';
+    ctx.font = 'bold 10px ui-monospace, SFMono-Regular, Menlo, monospace';
+    ctx.textAlign = 'left';
+    ctx.fillText(`${state.temp.toFixed(1)}°C`, tx + 11, tBot - fillH + 4);
+    ctx.font = '9px ui-monospace, SFMono-Regular, Menlo, monospace';
+    ctx.fillStyle = '#64748b';
+    ctx.fillText('200°', tx + 9, tTop + 4);
+    ctx.fillText('100°', tx + 9, tTop + tH * (100 / 220) + 3);
+    ctx.fillText('0°', tx + 9, tTop + tH * (200 / 220) + 3);
+    ctx.restore();
+  }
+
   // Beaker outline
   ctx.strokeStyle = '#334155';
   ctx.lineWidth = 2.5;
@@ -1831,7 +1880,10 @@ function drawVessel(w, h, t) {
       col: 'rgba(148, 163, 184, 0.65)'
     });
   }
-  if (state.effect !== 'none' && Math.random() < 0.35) spawnParticle(state.effect, cx, bottomY);
+  // 溫度連動反應速率（溫度越高，氣泡/粒子生成越快）
+  const tempFactor = Math.max(0.25, Math.min(2.8, (state.temp + 10) / 35));
+  const spawnProb = Math.min(0.95, 0.35 * tempFactor);
+  if (state.effect !== 'none' && Math.random() < spawnProb) spawnParticle(state.effect, cx, bottomY);
   state.particles.forEach((p, i) => {
     p.x += p.vx; p.y += p.vy; p.life -= 0.018;
     if (p.life <= 0) { state.particles.splice(i, 1); return; }
